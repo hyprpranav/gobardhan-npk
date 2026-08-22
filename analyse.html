@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="GoBARDHAN NPK History — View, filter, export and manage all NPK readings from sensors and manual entry." />
+    <title>Analyse — GoBARDHAN NPK</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>🔍 <span data-i18n="analysis.title">Analyse</span></h1>
+                    </div>
+
+                    
+                    <div class="card">
+                        <div class="section-header" style="text-align: center; justify-content: center;">
+                            <h2 style="font-size: 1.4rem;">What would you like to analyse?</h2>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-md); margin-top: var(--space-lg);">
+                            <a href="soil-analysis.html" class="npk-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:var(--space-xl);">
+                                <div style="font-size: 3rem; margin-bottom:var(--space-md);">🌱</div>
+                                <h3 style="color:var(--clr-text);">SOIL</h3>
+                                <p style="color:var(--clr-text-secondary); text-align:center; margin-top:var(--space-sm);">Analyse soil nutrient condition.</p>
+                            </a>
+                            <a href="slurry-analysis.html" class="npk-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:var(--space-xl);">
+                                <div style="font-size: 3rem; margin-bottom:var(--space-md);">🧪</div>
+                                <h3 style="color:var(--clr-text);">SLURRY</h3>
+                                <p style="color:var(--clr-text-secondary); text-align:center; margin-top:var(--space-sm);">Analyse GoBARDHAN digester output slurry.</p>
+                            </a>
+                            <a href="compare.html" class="npk-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:center; padding:var(--space-xl);">
+                                <div style="font-size: 3rem; margin-bottom:var(--space-md);">⚖️</div>
+                                <h3 style="color:var(--clr-text);">SOIL + SLURRY</h3>
+                                <p style="color:var(--clr-text-secondary); text-align:center; margin-top:var(--space-sm);">Compare both and identify potential nutrient contribution.</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="deleteModal"
+        style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);">
+        <div class="card card-lg" style="max-width:360px;width:90%;animation:toastIn 0.2s ease;">
+            <h3 style="font-family:var(--font-display);margin-bottom:var(--space-md);">Delete Reading?</h3>
+            <p style="color:var(--clr-text-secondary);font-size:0.9rem;margin-bottom:var(--space-lg);">This action
+                cannot be undone.</p>
+            <div style="display:flex;gap:var(--space-sm);">
+                <button class="btn btn-danger w-full" id="confirmDeleteBtn">Delete</button>
+                <button class="btn btn-ghost w-full" onclick="closeDeleteModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/recommendation-rules.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/sensor.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("analyse.html");
+        
+        
+        
+        document.getElementById("topbar").innerHTML = buildTopbar("analyse");
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("analyse.html");
+        Lang.applyToPage();
+    </script>
+</body>
+
+</html>

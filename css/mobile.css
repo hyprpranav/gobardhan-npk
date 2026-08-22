@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GoBARDHAN NPK — Mobile-Specific Enhancements (mobile.css)
+   Intentional mobile layout rules (not just shrinking desktop).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Touch target sizes ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+    /* Ensure all interactive elements meet 44×44px touch target */
+    .btn,
+    .crop-chip,
+    .toggle-btn,
+    .nav-item,
+    .bottom-nav-item {
+        min-height: 44px;
+    }
+
+    /* Make bottom-nav items taller on mobile */
+    .bottom-nav-item {
+        min-height: var(--bottom-nav-height);
+    }
+
+    /* NPK card optimised for one-hand thumb reach */
+    .npk-card {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .npk-card-value {
+        font-size: 2rem;
+    }
+
+    /* Full-width buttons on mobile */
+    .btn-mobile-full {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Manual input grid: 1 column on very narrow screens */
+    #manualInputGrid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Charts: allow vertical shrink */
+    .chart-container {
+        max-height: 200px;
+    }
+
+    /* Form control: minimum height for comfortable tapping */
+    .form-control {
+        min-height: 46px;
+        padding: 12px 14px;
+    }
+
+    select.form-control {
+        min-height: 46px;
+    }
+
+    /* Section headers stacked on small screens */
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    /* Connection card: 2-column grid on mobile */
+    .connection-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .connection-divider {
+        display: none;
+    }
+
+    /* Quick actions: 2×2 grid */
+    .quick-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Prevent horizontal scroll on page */
+    body,
+    .main-content,
+    .page-content {
+        overflow-x: hidden;
+    }
+
+    /* Scrollable horizontal chips */
+    .crop-selector {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .crop-selector::-webkit-scrollbar {
+        display: none;
+    }
+
+    .crop-chip {
+        flex-shrink: 0;
+    }
+
+    /* Alert padding reduced */
+    .alert {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+    }
+
+    /* Modal: full-width on mobile */
+    #deleteModal .card {
+        width: 92%;
+        margin: var(--space-md);
+    }
+
+    /* History table: pinned columns on scroll */
+    .data-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-md);
+    }
+
+    /* Dashboard grid: single column always on mobile */
+    .dashboard-grid {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Before/After grid: stack columns */
+    #beforeAfterComp>div:first-child {
+        grid-template-columns: 1fr auto 1fr !important;
+        gap: 8px !important;
+    }
+
+    /* Top padding safe area for notch devices */
+    .topbar {
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Bottom nav safe area */
+    .bottom-nav {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+/* ─── Landscape phone ─────────────────────────────────────────────── */
+@media (max-width: 768px) and (orientation: landscape) {
+    .main-content {
+        padding-top: 60px;
+    }
+
+    .npk-card-value {
+        font-size: 1.6rem;
+    }
+
+    .npk-card {
+        padding: 12px;
+    }
+}
+
+/* ─── Large touch (iPad / tablet portrait) ────────────────────────── */
+@media (min-width: 600px) and (max-width: 1024px) {
+    .npk-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+
+    .quick-actions {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}

@@ -1,0 +1,476 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GoBARDHAN NPK — Dashboard Layout (dashboard.css)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── App Shell ──────────────────────────────────────────────────── */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ─── Sidebar ────────────────────────────────────────────────────── */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--clr-primary-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 200;
+    transition: transform var(--ease-normal);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-logo {
+    padding: var(--space-lg) var(--space-md);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-logo .app-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+}
+
+.sidebar-logo .app-sub {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+.sidebar-logo .logo-icon {
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: var(--space-md) 0;
+    overflow-y: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px var(--space-md);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all var(--ease-fast);
+    cursor: pointer;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    margin: 1px 0;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.nav-item.active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-left-color: var(--clr-accent);
+    font-weight: 600;
+}
+
+.nav-item .nav-icon {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-footer {
+    padding: var(--space-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Topbar ─────────────────────────────────────────────────────── */
+.topbar {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-width);
+    right: 0;
+    height: var(--topbar-height);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--clr-border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-xl);
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.topbar-page-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--clr-text);
+}
+
+/* ─── Main Content Area ──────────────────────────────────────────── */
+.main-content {
+    margin-left: var(--sidebar-width);
+    margin-top: var(--topbar-height);
+    min-height: calc(100vh - var(--topbar-height));
+    padding: var(--space-xl);
+    background: var(--clr-bg);
+}
+
+.page-content {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+}
+
+/* ─── NPK Cards Grid ─────────────────────────────────────────────── */
+.npk-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.npk-card {
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    transition: transform var(--ease-normal), box-shadow var(--ease-normal);
+}
+
+.npk-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-xl);
+}
+
+.npk-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.npk-card.nitrogen {
+    background: var(--grad-nitrogen);
+}
+
+.npk-card.phosphorus {
+    background: var(--grad-phosphorus);
+}
+
+.npk-card.potassium {
+    background: var(--grad-potassium);
+}
+
+.npk-card-symbol {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 800;
+    opacity: 0.9;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.npk-card-name {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.npk-card-value {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 4px 0;
+    transition: all 0.4s ease;
+}
+
+.npk-card-unit {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    font-weight: 500;
+}
+
+.npk-card-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    align-self: flex-start;
+}
+
+.npk-card-bg-letter {
+    position: absolute;
+    right: -10px;
+    bottom: -20px;
+    font-family: var(--font-display);
+    font-size: 7rem;
+    font-weight: 900;
+    opacity: 0.08;
+    letter-spacing: -0.05em;
+    color: #fff;
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+}
+
+/* ─── Connection Status Card ─────────────────────────────────────── */
+.connection-card {
+    background: var(--clr-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--clr-border-light);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+.connection-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+}
+
+.connection-item .label {
+    color: var(--clr-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.connection-item .value {
+    font-weight: 600;
+    color: var(--clr-text);
+}
+
+.connection-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--clr-border);
+}
+
+/* ─── Dashboard Grid Layout ──────────────────────────────────────── */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-lg);
+}
+
+.dashboard-grid .full-width {
+    grid-column: 1 / -1;
+}
+
+/* ─── Chart Container ────────────────────────────────────────────── */
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-height: 260px;
+}
+
+/* ─── Nutrient Bar ───────────────────────────────────────────────── */
+.nutrient-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nutrient-bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nutrient-bar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+}
+
+.nutrient-label {
+    font-weight: 600;
+    color: var(--clr-text);
+}
+
+.nutrient-val {
+    font-weight: 700;
+    color: var(--clr-text);
+}
+
+.nutrient-status-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.nutrient-bar-track {
+    width: 100%;
+    height: 8px;
+    background: var(--clr-bg-alt);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.nutrient-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 4px;
+}
+
+.nutrient-bar-fill.nitrogen {
+    background: var(--grad-nitrogen);
+}
+
+.nutrient-bar-fill.phosphorus {
+    background: var(--grad-phosphorus);
+}
+
+.nutrient-bar-fill.potassium {
+    background: var(--grad-potassium);
+}
+
+/* ─── Crop Selector ──────────────────────────────────────────────── */
+.crop-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.crop-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--clr-border);
+    background: var(--clr-surface);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--clr-text);
+    cursor: pointer;
+    transition: all var(--ease-fast);
+}
+
+.crop-chip:hover {
+    border-color: var(--clr-primary);
+    color: var(--clr-primary);
+    background: rgba(26, 107, 58, 0.05);
+}
+
+.crop-chip.selected {
+    background: var(--clr-primary);
+    border-color: var(--clr-primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(26, 107, 58, 0.3);
+}
+
+/* ─── Mode Toggle (Auto/Manual) ──────────────────────────────────── */
+.mode-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--clr-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--clr-border-light);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: var(--space-lg);
+    gap: var(--space-md);
+}
+
+/* ─── Quick Actions Bar ──────────────────────────────────────────── */
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+/* ─── Page Header (inner page) ───────────────────────────────────── */
+.page-header {
+    margin-bottom: var(--space-xl);
+}
+
+.page-header h1 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--clr-text);
+    letter-spacing: -0.02em;
+}
+
+.page-header p {
+    color: var(--clr-text-secondary);
+    margin-top: 4px;
+    font-size: 0.95rem;
+}
+
+/* ─── Stat items ─────────────────────────────────────────────────── */
+.stat-item {
+    text-align: center;
+    padding: var(--space-md);
+}
+
+.stat-value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--clr-primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--clr-text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="GoBARDHAN NPK History — View, filter, export and manage all NPK readings from sensors and manual entry." />
+    <title>History — GoBARDHAN NPK</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>📜 <span data-i18n="history.title">Reading History</span></h1>
+                        <p>All recorded NPK readings from sensor and manual entries.</p>
+                    </div>
+
+                    <!-- Filter / Actions Bar -->
+                    <div class="card" style="margin-bottom:var(--space-lg);">
+                        <div style="display:flex;flex-wrap:wrap;gap:var(--space-md);align-items:flex-end;">
+                            <div class="form-group" style="flex:1;min-width:140px;">
+                                <label class="form-label" data-i18n="history.filter">Filter by Crop</label>
+                                <select id="filterCrop" class="form-control" onchange="applyFilters()">
+                                    <option value="">All Crops</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex:1;min-width:140px;">
+                                <label class="form-label">Filter by Method</label>
+                                <select id="filterMethod" class="form-control" onchange="applyFilters()">
+                                    <option value="">All Methods</option>
+                                    <option value="sensor" data-i18n="history.sensor">Sensor</option>
+                                    <option value="manual" data-i18n="history.manual">Manual</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="min-width:140px;">
+                                <label class="form-label">From</label>
+                                <input type="date" id="filterFrom" class="form-control" onchange="applyFilters()" />
+                            </div>
+                            <div class="form-group" style="min-width:140px;">
+                                <label class="form-label">To</label>
+                                <input type="date" id="filterTo" class="form-control" onchange="applyFilters()" />
+                            </div>
+                            <div style="display:flex;gap:var(--space-sm);">
+                                <button class="btn btn-primary" onclick="exportHistory()"
+                                    data-i18n="history.export">Export CSV</button>
+                                <button class="btn btn-ghost" onclick="resetFilters()">↺ Reset</button>
+                                <button class="btn btn-danger" onclick="confirmClearAll()">🗑️ Clear All</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:var(--space-sm);font-size:0.85rem;color:var(--clr-text-muted);">
+                            Showing <span id="shownCount">0</span> of <span id="totalCount">0</span> readings
+                            · <span id="cloudStatusText"></span>
+                        </div>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="card">
+                        <div class="data-table-wrap">
+                            <table id="historyTable" style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+                                <thead>
+                                    <tr style="border-bottom:2px solid var(--clr-border);">
+                                        <th style="text-align:left;padding:10px 12px;font-weight:700;color:var(--clr-text-secondary);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;"
+                                            data-i18n="history.date">Date</th>
+                                        <th style="text-align:left;padding:10px 12px;font-weight:700;color:var(--clr-text-secondary);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;"
+                                            data-i18n="history.time">Time</th>
+                                        <th
+                                            style="text-align:center;padding:10px 12px;font-weight:700;color:#2196f3;font-size:0.8rem;">
+                                            N</th>
+                                        <th
+                                            style="text-align:center;padding:10px 12px;font-weight:700;color:#ff5722;font-size:0.8rem;">
+                                            P</th>
+                                        <th
+                                            style="text-align:center;padding:10px 12px;font-weight:700;color:#9c27b0;font-size:0.8rem;">
+                                            K</th>
+                                        <th style="text-align:left;padding:10px 12px;font-weight:700;color:var(--clr-text-secondary);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;"
+                                            data-i18n="history.crop">Crop</th>
+                                        <th style="text-align:left;padding:10px 12px;font-weight:700;color:var(--clr-text-secondary);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;"
+                                            data-i18n="history.method">Method</th>
+                                        <th
+                                            style="text-align:center;padding:10px 12px;font-weight:700;color:var(--clr-text-secondary);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;">
+                                            Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyBody">
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="empty-state">
+                                                <div class="empty-icon">📜</div>
+                                                <h3 data-i18n="history.noData">No readings recorded yet.</h3>
+                                                <a href="dashboard.html" class="btn btn-primary btn-sm">Go to
+                                                    Dashboard</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="deleteModal"
+        style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);">
+        <div class="card card-lg" style="max-width:360px;width:90%;animation:toastIn 0.2s ease;">
+            <h3 style="font-family:var(--font-display);margin-bottom:var(--space-md);">Delete Reading?</h3>
+            <p style="color:var(--clr-text-secondary);font-size:0.9rem;margin-bottom:var(--space-lg);">This action
+                cannot be undone.</p>
+            <div style="display:flex;gap:var(--space-sm);">
+                <button class="btn btn-danger w-full" id="confirmDeleteBtn">Delete</button>
+                <button class="btn btn-ghost w-full" onclick="closeDeleteModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/recommendation-rules.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/sensor.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("history.html");
+        document.getElementById("topbar").innerHTML = buildTopbar("History");
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("history.html");
+        Lang.applyToPage();
+
+        let _allReadings = [];
+        let _deleteId = null;
+
+        // ── Populate crop filter ───────────────────────────────────────────
+        function populateCropFilter() {
+            const sel = document.getElementById("filterCrop");
+            CROPS.forEach(c => {
+                const o = document.createElement("option");
+                o.value = c.id; o.textContent = `${c.icon} ${c.name}`; sel.appendChild(o);
+            });
+        }
+
+        // ── Load & render ─────────────────────────────────────────────────
+        async function loadHistory() {
+            try {
+                _allReadings = await History.getAll();
+                document.getElementById("totalCount").textContent = _allReadings.length;
+
+                const cloudEl = document.getElementById("cloudStatusText");
+                if (cloudEl) {
+                    cloudEl.textContent = window.FirebaseDB?.isAvailable()
+                        ? "Cloud sync active"
+                        : "Local storage only";
+                }
+
+                applyFilters();
+            } catch (e) {
+                showToast("Failed to load history.", "error");
+            }
+        }
+
+        function applyFilters() {
+            const crop = document.getElementById("filterCrop").value;
+            const method = document.getElementById("filterMethod").value;
+            const from = document.getElementById("filterFrom").value
+                ? new Date(document.getElementById("filterFrom").value).getTime() : null;
+            const to = document.getElementById("filterTo").value
+                ? new Date(document.getElementById("filterTo").value + "T23:59:59").getTime() : null;
+
+            let filtered = [..._allReadings];
+            if (crop) filtered = filtered.filter(r => r.crop === crop);
+            if (method) filtered = filtered.filter(r => r.source === method);
+            if (from) filtered = filtered.filter(r => r.timestamp >= from);
+            if (to) filtered = filtered.filter(r => r.timestamp <= to);
+
+            renderTable(filtered);
+            document.getElementById("shownCount").textContent = filtered.length;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById("historyBody");
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="8">
+      <div class="empty-state">
+        <div class="empty-icon">📜</div>
+        <h3 data-i18n="history.noData">No readings recorded yet.</h3>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+      </div></td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(r => {
+                const d = new Date(r.timestamp);
+                const crop = CROPS.find(c => c.id === r.crop);
+                const srcLabel = r.source === "sensor" ? "📡 Sensor" : "✏️ Manual";
+                return `<tr style="border-bottom:1px solid var(--clr-border-light);transition:background 0.15s;"
+                onmouseover="this.style.background='var(--clr-bg-alt)'"
+                onmouseout="this.style.background=''">
+      <td style="padding:10px 12px;">${d.toLocaleDateString("en-IN")}</td>
+      <td style="padding:10px 12px;">${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</td>
+      <td style="padding:10px 12px;text-align:center;font-weight:700;color:#2196f3;">${r.nitrogen}</td>
+      <td style="padding:10px 12px;text-align:center;font-weight:700;color:#ff5722;">${r.phosphorus}</td>
+      <td style="padding:10px 12px;text-align:center;font-weight:700;color:#9c27b0;">${r.potassium}</td>
+      <td style="padding:10px 12px;">${crop ? `${crop.icon} ${crop.name}` : r.crop || "—"}</td>
+      <td style="padding:10px 12px;"><span class="chip">${srcLabel}</span></td>
+      <td style="padding:10px 12px;text-align:center;">
+        <button class="btn btn-danger btn-sm btn-icon" onclick="confirmDelete('${r.id}')" title="Delete">🗑️</button>
+      </td>
+    </tr>`;
+            }).join("");
+        }
+
+        // ── Export ────────────────────────────────────────────────────────
+        async function exportHistory() {
+            const data = await History.getAll();
+            History.exportCSV(data);
+            showToast("History exported as CSV.", "success");
+        }
+
+        // ── Delete ────────────────────────────────────────────────────────
+        function confirmDelete(id) {
+            _deleteId = id;
+            document.getElementById("deleteModal").style.display = "flex";
+            document.getElementById("confirmDeleteBtn").onclick = () => {
+                History.deleteReading(id);
+                closeDeleteModal();
+                loadHistory();
+                showToast("Reading deleted.", "success");
+            };
+        }
+
+        function closeDeleteModal() {
+            document.getElementById("deleteModal").style.display = "none";
+            _deleteId = null;
+        }
+
+        function confirmClearAll() {
+            if (confirm("Delete ALL readings? This cannot be undone.")) {
+                History.clearAll();
+                loadHistory();
+                showToast("All readings cleared.", "warning");
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById("filterCrop").value = "";
+            document.getElementById("filterMethod").value = "";
+            document.getElementById("filterFrom").value = "";
+            document.getElementById("filterTo").value = "";
+            applyFilters();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            populateCropFilter();
+            loadHistory();
+        });
+    </script>
+</body>
+
+</html>

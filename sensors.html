@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="GoBARDHAN NPK Sensor Status — Live ESP32 connectivity, Wi-Fi, RS485 and NPK sensor health monitoring." />
+    <title>Sensors — GoBARDHAN NPK</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>📡 <span data-i18n="sensor.title">Sensor Status</span></h1>
+                        <p>Real-time ESP32, Wi-Fi, RS485, and NPK sensor diagnostics.</p>
+                    </div>
+
+                    <!-- Status Overview -->
+                    <div
+                        style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-lg);margin-bottom:var(--space-lg);">
+
+                        <!-- ESP32 -->
+                        <div class="card" id="esp32Card">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-md);">
+                                <div style="font-size:2rem;">🖥️</div>
+                                <span class="status-dot offline" id="statusDotEsp32"></span>
+                            </div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;"
+                                data-i18n="conn.esp32">ESP32</div>
+                            <div style="font-size:1.6rem;font-weight:800;color:var(--clr-primary);margin:6px 0;"
+                                id="esp32StatusText">—</div>
+                            <div style="font-size:0.78rem;color:var(--clr-text-muted);" id="esp32LastSeen">Last seen: —
+                            </div>
+                        </div>
+
+                        <!-- Wi-Fi -->
+                        <div class="card" id="wifiCard">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-md);">
+                                <div style="font-size:2rem;">📶</div>
+                                <span class="status-dot offline" id="statusDotWifi"></span>
+                            </div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;"
+                                data-i18n="conn.wifi">Wi-Fi</div>
+                            <div style="font-size:1.6rem;font-weight:800;color:var(--clr-primary);margin:6px 0;"
+                                id="wifiStatusText">—</div>
+                            <div style="font-size:0.78rem;color:var(--clr-text-muted);" id="wifiIP">IP: —</div>
+                        </div>
+
+                        <!-- Sensor -->
+                        <div class="card" id="sensorCard">
+                            <div
+                                style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-md);">
+                                <div style="font-size:2rem;">🔬</div>
+                                <span class="status-dot offline" id="statusDotSensor"></span>
+                            </div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;"
+                                data-i18n="conn.sensor">NPK Sensor</div>
+                            <div style="font-size:1.6rem;font-weight:800;color:var(--clr-primary);margin:6px 0;"
+                                id="sensorStatusText">—</div>
+                            <div style="font-size:0.78rem;color:var(--clr-text-muted);" id="sensorDataStatus">Data: —
+                            </div>
+                        </div>
+
+                        <!-- Last Reading -->
+                        <div class="card">
+                            <div style="font-size:2rem;margin-bottom:var(--space-md);">🕐</div>
+                            <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:700;">Last Reading
+                            </div>
+                            <div style="font-size:1.6rem;font-weight:800;color:var(--clr-primary);margin:6px 0;"
+                                id="lastReadingTime">—</div>
+                            <div style="font-size:0.78rem;color:var(--clr-text-muted);" id="lastReadingDetail">—</div>
+                        </div>
+
+                    </div>
+
+                    <!-- Live NPK Data Feed -->
+                    <div class="card" style="margin-bottom:var(--space-lg);">
+                        <div class="section-header">
+                            <h2><span class="icon">📡</span> Live Data Feed</h2>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="status-dot offline" id="feedDot"></span>
+                                <span style="font-size:0.85rem;color:var(--clr-text-muted);"
+                                    id="feedStatus">Connecting…</span>
+                            </div>
+                        </div>
+
+                        <div
+                            style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-md);margin-bottom:var(--space-md);">
+                            <div
+                                style="text-align:center;padding:var(--space-md);background:linear-gradient(135deg,#1565c0,#42a5f5);border-radius:var(--radius-lg);color:#fff;">
+                                <div style="font-size:0.8rem;font-weight:700;opacity:0.8;letter-spacing:0.1em;">NITROGEN
+                                </div>
+                                <div style="font-size:2.2rem;font-weight:800;font-family:var(--font-display);margin:4px 0;"
+                                    id="liveN">—</div>
+                                <div style="font-size:0.75rem;opacity:0.7;">mg/kg</div>
+                            </div>
+                            <div
+                                style="text-align:center;padding:var(--space-md);background:linear-gradient(135deg,#bf360c,#ff7043);border-radius:var(--radius-lg);color:#fff;">
+                                <div style="font-size:0.8rem;font-weight:700;opacity:0.8;letter-spacing:0.1em;">
+                                    PHOSPHORUS</div>
+                                <div style="font-size:2.2rem;font-weight:800;font-family:var(--font-display);margin:4px 0;"
+                                    id="liveP">—</div>
+                                <div style="font-size:0.75rem;opacity:0.7;">mg/kg</div>
+                            </div>
+                            <div
+                                style="text-align:center;padding:var(--space-md);background:linear-gradient(135deg,#6a1b9a,#ce93d8);border-radius:var(--radius-lg);color:#fff;">
+                                <div style="font-size:0.8rem;font-weight:700;opacity:0.8;letter-spacing:0.1em;">
+                                    POTASSIUM</div>
+                                <div style="font-size:2.2rem;font-weight:800;font-family:var(--font-display);margin:4px 0;"
+                                    id="liveK">—</div>
+                                <div style="font-size:0.75rem;opacity:0.7;">mg/kg</div>
+                            </div>
+                        </div>
+
+                        <div style="font-size:0.78rem;color:var(--clr-text-muted);text-align:center;" id="pollInterval">
+                            Polling ESP32 every <span id="pollMs">3000</span>ms · Last response: <span
+                                id="lastResponseTime">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Error / Warning Panel -->
+                    <div class="card" style="margin-bottom:var(--space-lg);" id="errorPanel">
+                        <div class="section-header">
+                            <h2><span class="icon">⚠️</span> Diagnostics</h2>
+                        </div>
+                        <div id="diagnosticsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+
+                    <!-- Hardware Info -->
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🔌</span> Hardware Connections</h2>
+                            </div>
+                            <div style="font-size:0.875rem;display:flex;flex-direction:column;gap:10px;">
+                                <div style="font-weight:700;color:var(--clr-primary);">NPK Sensor Wiring</div>
+                                ${[
+                                ["Brown", "Positive supply (12V)"],
+                                ["Black", "Ground (GND)"],
+                                ["Yellow", "RS485 A → Converter A"],
+                                ["Blue", "RS485 B → Converter B"]
+                                ].map(([wire, desc]) =>
+                                `<div
+                                    style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);background:var(--clr-bg-alt);">
+                                    <div style="width:12px;height:12px;border-radius:50%;background:${wire==="
+                                        Brown"?"#8B4513":wire==="Black" ?"#222":wire==="Yellow"
+                                        ?"#f5c518":"#3498db"};border:2px solid rgba(0,0,0,0.15);flex-shrink:0;"></div>
+                                    <span style="font-weight:600;color:var(--clr-text);min-width:55px;">${wire}</span>
+                                    <span style="color:var(--clr-text-secondary);">${desc}</span>
+                                </div>`).join("")}
+
+                                <div style="font-weight:700;color:var(--clr-primary);margin-top:6px;">ESP32 GPIO Mapping
+                                </div>
+                                ${[
+                                ["RO", "GPIO 4", "RS485 Receive"],
+                                ["RE", "GPIO 17", "RS485 Receive Enable"],
+                                ["DE", "GPIO 16", "RS485 Drive Enable"],
+                                ["DI", "GPIO 5", "RS485 Transmit"],
+                                ["SDA", "GPIO 25", "OLED Display"],
+                                ["SCL", "GPIO 26", "OLED Display"]
+                                ].map(([pin,gpio,desc]) =>
+                                `<div
+                                    style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-md);background:var(--clr-bg-alt);">
+                                    <span class="chip">${pin} → ${gpio}</span>
+                                    <span style="color:var(--clr-text-secondary);font-size:0.82rem;">${desc}</span>
+                                </div>`).join("")}
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">📋</span> ESP32 API</h2>
+                            </div>
+                            <div style="font-size:0.875rem;display:flex;flex-direction:column;gap:12px;">
+                                <div>
+                                    <div style="font-weight:700;color:var(--clr-primary);margin-bottom:4px;">GET
+                                        /api/npk</div>
+                                    <pre
+                                        style="background:var(--clr-bg-alt);padding:10px;border-radius:var(--radius-md);font-size:0.78rem;overflow-x:auto;">{
+  "nitrogen":       0,
+  "phosphorus":     0,
+  "potassium":      0,
+  "sensorConnected":true,
+  "wifiConnected":  true,
+  "ip":             "192.168.1.100",
+  "timestamp":      0
+}</pre>
+                                </div>
+                                <div>
+                                    <div style="font-weight:700;color:var(--clr-primary);margin-bottom:4px;">GET
+                                        /api/status</div>
+                                    <pre
+                                        style="background:var(--clr-bg-alt);padding:10px;border-radius:var(--radius-md);font-size:0.78rem;overflow-x:auto;">{
+  "wifi":          true,
+  "sensor":        true,
+  "ip":            "192.168.1.100",
+  "dataAvailable": true
+}</pre>
+                                </div>
+                                <div class="alert alert-info" style="font-size:0.78rem;">
+                                    Configure ESP32 IP in Settings page.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 12V Supply Note -->
+                    <div class="alert alert-warning" style="margin-top:var(--space-lg);">
+                        ⚡ <strong>Important:</strong> The NPK sensor requires a separate 12V supply.
+                        The ESP32 operates on 3.3V/5V. Ensure the 12V line is active before reading sensor data.
+                        A missing 12V supply will cause all NPK readings to read 0. The system will display
+                        <strong>"12V Supply Required"</strong> in this case.
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/recommendation-rules.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/sensor.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("sensors.html");
+        document.getElementById("topbar").innerHTML = buildTopbar("Sensors");
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("sensors.html");
+        Lang.applyToPage();
+
+        document.getElementById("pollMs").textContent = window.CONFIG?.ESP32?.POLL_INTERVAL_MS || 3000;
+
+        function updateSensorPage(state) {
+            const set = (dotId, val) => {
+                const dot = document.getElementById(dotId);
+                if (dot) dot.className = `status-dot ${val ? "online" : "offline"}`;
+            };
+
+            set("statusDotEsp32", state.esp32Online);
+            set("statusDotWifi", state.wifiConnected);
+            set("statusDotSensor", state.sensorConnected && state.dataAvailable);
+            set("feedDot", state.dataAvailable);
+
+            const esp32Status = document.getElementById("esp32StatusText");
+            if (esp32Status) esp32Status.textContent = state.esp32Online ? "Online" : "Offline";
+
+            const esp32LS = document.getElementById("esp32LastSeen");
+            if (esp32LS) esp32LS.textContent = `Last seen: ${timeAgo(state.lastSuccess)}`;
+
+            const wifiT = document.getElementById("wifiStatusText");
+            if (wifiT) wifiT.textContent = state.wifiConnected ? "Connected" : "Not Connected";
+
+            const wifiIP = document.getElementById("wifiIP");
+            if (wifiIP) wifiIP.textContent = `IP: ${state.ip || "—"}`;
+
+            const sT = document.getElementById("sensorStatusText");
+            if (sT) {
+                if (!state.esp32Online) sT.textContent = "ESP32 Offline";
+                else if (!state.sensorConnected) sT.textContent = "Disconnected";
+                else if (!state.dataAvailable) sT.textContent = "No Data / 12V?";
+                else sT.textContent = "Data Receiving";
+            }
+
+            const sD = document.getElementById("sensorDataStatus");
+            if (sD) sD.textContent = `Data: ${state.dataAvailable ? "Available" : "Unavailable"}`;
+
+            // Live values
+            ["N", "P", "K"].forEach((s, i) => {
+                const el = document.getElementById(`live${s}`);
+                if (el) el.textContent = [state.nitrogen, state.phosphorus, state.potassium][i] ?? "—";
+            });
+
+            const lrt = document.getElementById("lastReadingTime");
+            const lrd = document.getElementById("lastReadingDetail");
+            const feed = document.getElementById("feedStatus");
+            const lRes = document.getElementById("lastResponseTime");
+
+            if (lrt) lrt.textContent = state.lastSuccess ? timeAgo(state.lastSuccess) : "—";
+            if (lrd && state.lastSuccess) {
+                lrd.textContent = `N:${state.nitrogen} P:${state.phosphorus} K:${state.potassium} mg/kg`;
+            }
+            if (feed) feed.textContent = state.esp32Online ? "Live" : state.errorMessage || "Connecting…";
+            if (lRes) lRes.textContent = state.lastSuccess ? new Date(state.lastSuccess).toLocaleTimeString("en-IN") : "—";
+
+            // Diagnostics
+            const diags = [];
+            if (!state.esp32Online) diags.push({ type: "error", msg: "ESP32 is not reachable. Check Wi-Fi and power." });
+            if (state.esp32Online && !state.wifiConnected) diags.push({ type: "warning", msg: "Wi-Fi reported as disconnected by ESP32." });
+            if (state.esp32Online && !state.dataAvailable) diags.push({ type: "warning", msg: "NPK sensor not returning data. Check 12V supply and RS485 wiring." });
+            if (!state.sensorConnected && state.esp32Online) diags.push({ type: "warning", msg: "NPK sensor not connected or not responding via RS485." });
+            if (diags.length === 0) diags.push({ type: "success", msg: "All systems nominal. Sensor data receiving." });
+
+            const dEl = document.getElementById("diagnosticsList");
+            if (dEl) {
+                dEl.innerHTML = diags.map(d =>
+                    `<div class="alert alert-${d.type}">${d.type === "success" ? "✅" : d.type === "error" ? "❌" : "⚠️"} ${d.msg}</div>`
+                ).join("");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            Sensor.startPolling(updateSensorPage);
+            // init with offline state
+            updateSensorPage(Sensor.getState());
+        });
+    </script>
+</body>
+
+</html>

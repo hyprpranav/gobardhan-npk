@@ -1,0 +1,289 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GoBARDHAN NPK — Responsive & Mobile CSS (responsive.css)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Sidebar overlay for mobile ─────────────────────────────────── */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 199;
+    backdrop-filter: blur(2px);
+}
+
+/* ─── Hamburger button ───────────────────────────────────────────── */
+.hamburger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    background: var(--clr-bg-alt);
+    border: 1px solid var(--clr-border);
+    color: var(--clr-text);
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+/* ─── Bottom mobile navigation ───────────────────────────────────── */
+.bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--bottom-nav-height);
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--clr-border-light);
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(26, 107, 58, 0.10);
+    padding: 0 4px;
+}
+
+.bottom-nav-inner {
+    display: flex;
+    height: 100%;
+    align-items: stretch;
+}
+
+.bottom-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--clr-text-muted);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: color var(--ease-fast);
+    padding: 4px 2px;
+}
+
+.bottom-nav-item .bnav-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.bottom-nav-item.active {
+    color: var(--clr-primary);
+}
+
+.bottom-nav-item.active .bnav-icon {
+    transform: translateY(-2px);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Breakpoints
+═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Tablet and below (≤ 1024px) ─────────────────────────────── */
+@media (max-width: 1024px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.open {
+        display: block;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .topbar {
+        left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ─── Mobile (≤ 768px) ──────────────────────────────────────── */
+@media (max-width: 768px) {
+    :root {
+        --topbar-height: 56px;
+        --space-xl: 20px;
+    }
+
+    .bottom-nav {
+        display: flex;
+    }
+
+    .main-content {
+        padding: var(--space-md);
+        padding-bottom: calc(var(--bottom-nav-height) + 16px);
+    }
+
+    /* NPK cards stack on mobile */
+    .npk-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+    }
+
+    /* But actually show all 3 side-by-side on wide-enough phones */
+    @media (min-width: 480px) {
+        .npk-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .npk-card-value {
+            font-size: 1.8rem;
+        }
+
+        .npk-card {
+            padding: var(--space-md);
+        }
+    }
+
+    .npk-card-value {
+        font-size: 2.2rem;
+    }
+
+    /* Connection bar wraps */
+    .connection-card {
+        gap: var(--space-sm);
+    }
+
+    .connection-divider {
+        display: none;
+    }
+
+    /* Hide topbar items that overflow */
+    .topbar-right .lang-selector-text {
+        display: none;
+    }
+
+    /* Mode toggle stacks */
+    .mode-toggle-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Dashboard grid is single column */
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Quick actions wrap */
+    .quick-actions .btn {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.8rem;
+        padding: 9px 10px;
+    }
+
+    /* Page header */
+    .page-header h1 {
+        font-size: 1.4rem;
+    }
+
+    /* Toast position */
+    #toast-container {
+        right: 12px;
+        left: 12px;
+        top: 64px;
+    }
+
+    .toast {
+        max-width: 100%;
+    }
+
+    /* Crop chips scroll */
+    .crop-selector {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .crop-chip {
+        flex-shrink: 0;
+    }
+
+    /* Table responsive */
+    .data-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Form controls full width */
+    .form-control,
+    .btn {
+        touch-action: manipulation;
+    }
+
+    .form-control {
+        font-size: 16px;
+    }
+
+    /* prevent iOS zoom */
+
+    /* Cards */
+    .card {
+        padding: var(--space-md);
+    }
+}
+
+/* ─── Small phones (≤ 400px) ──────────────────────────────────── */
+@media (max-width: 400px) {
+    .npk-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .npk-card-value {
+        font-size: 2rem;
+    }
+
+    .topbar-page-title {
+        font-size: 0.9rem;
+    }
+}
+
+/* ─── Large Desktop (≥ 1440px) ───────────────────────────────── */
+@media (min-width: 1440px) {
+    :root {
+        --content-max-width: 1400px;
+    }
+
+    .npk-card-value {
+        font-size: 3rem;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* ─── Print ──────────────────────────────────────────────────── */
+@media print {
+
+    .sidebar,
+    .topbar,
+    .bottom-nav,
+    .quick-actions,
+    .hamburger {
+        display: none !important;
+    }
+
+    .main-content {
+        margin: 0;
+        padding: 0;
+    }
+}

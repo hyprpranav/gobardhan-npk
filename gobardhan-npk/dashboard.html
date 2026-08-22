@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GoBARDHAN NPK</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-body">
+    <nav class="navbar glassmorphism">
+        <div class="nav-left">
+            <h1 class="logo">GoBARDHAN</h1>
+            <span class="subtitle">Soil & Slurry NPK Intelligence</span>
+        </div>
+        <div class="nav-right">
+            <div class="status-indicator">
+                <span class="dot" id="esp-dot"></span>
+                <span id="esp-status-text">ESP32 Offline</span>
+            </div>
+            <select id="language-selector">
+                <option value="en">English</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+            </select>
+            <button id="logout-btn" class="btn btn-outline" data-i18n="logout">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- MODE TOGGLE -->
+        <div class="mode-toggle-container">
+            <div class="mode-toggle">
+                <button id="mode-soil" class="mode-btn active" data-i18n="soil">SOIL</button>
+                <button id="mode-slurry" class="mode-btn" data-i18n="slurry">SLURRY</button>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <div class="dashboard-header">
+            <h2 id="view-title" data-i18n="soil_analysis">Soil Nutrient Analysis</h2>
+            <p id="view-subtitle" data-i18n="soil_subtitle">Analyse soil nutrients and identify suitable crops.</p>
+        </div>
+
+        <!-- INPUT METHOD TOGGLE -->
+        <div class="input-method-container card glassmorphism">
+            <div class="method-toggle">
+                <button id="method-sensor" class="method-btn active" data-i18n="live_sensor">Live Sensor</button>
+                <button id="method-manual" class="method-btn" data-i18n="manual_entry">Manual Entry</button>
+            </div>
+            <div class="esp-info" id="esp-info-panel">
+                <button id="connect-serial-btn" class="btn btn-outline" style="margin-bottom:1rem; width:100%"
+                    data-i18n="connect_device">Connect Device</button>
+                <div class="info-item"><span>Status:</span> <span id="esp-sensor">--</span></div>
+                <div class="info-item"><span data-i18n="last_update">Last Update:</span> <span
+                        id="esp-last-update">--</span></div>
+            </div>
+
+            <!-- MANUAL INPUT FORM -->
+            <div id="manual-input-form" class="hidden">
+                <div class="manual-inputs">
+                    <div class="input-group">
+                        <label>N (mg/kg)</label>
+                        <input type="number" id="manual-n" min="0" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>P (mg/kg)</label>
+                        <input type="number" id="manual-p" min="0" value="0">
+                    </div>
+                    <div class="input-group">
+                        <label>K (mg/kg)</label>
+                        <input type="number" id="manual-k" min="0" value="0">
+                    </div>
+                </div>
+                <button id="manual-analyse-btn" class="btn btn-primary" data-i18n="analyse">Analyse</button>
+            </div>
+        </div>
+
+        <!-- NPK CARDS -->
+        <div class="npk-grid">
+            <div class="npk-card n-card glassmorphism">
+                <div class="card-header">
+                    <h3>N</h3>
+                    <span data-i18n="nitrogen">Nitrogen</span>
+                </div>
+                <div class="card-value">
+                    <span id="val-n">0</span>
+                    <span class="unit">mg/kg</span>
+                </div>
+                <div class="card-status" id="status-n">No Data</div>
+            </div>
+            <div class="npk-card p-card glassmorphism">
+                <div class="card-header">
+                    <h3>P</h3>
+                    <span data-i18n="phosphorus">Phosphorus</span>
+                </div>
+                <div class="card-value">
+                    <span id="val-p">0</span>
+                    <span class="unit">mg/kg</span>
+                </div>
+                <div class="card-status" id="status-p">No Data</div>
+            </div>
+            <div class="npk-card k-card glassmorphism">
+                <div class="card-header">
+                    <h3>K</h3>
+                    <span data-i18n="potassium">Potassium</span>
+                </div>
+                <div class="card-value">
+                    <span id="val-k">0</span>
+                    <span class="unit">mg/kg</span>
+                </div>
+                <div class="card-status" id="status-k">No Data</div>
+            </div>
+        </div>
+
+        <!-- CROP ANALYSIS SECTION -->
+        <div class="analysis-section card glassmorphism" id="analysis-section">
+            <h3 data-i18n="what_crop">What crop are you interested in?</h3>
+            <div class="crop-selector">
+                <select id="crop-select">
+                    <!-- Populated by JS -->
+                </select>
+                <button id="run-analysis-btn" class="btn btn-primary" data-i18n="analyse_crop">Analyse Crop</button>
+            </div>
+
+            <!-- RESULTS AREA -->
+            <div id="analysis-results" class="hidden">
+                <div class="result-header">
+                    <h4>Crop Analysis</h4>
+                    <span class="ai-badge" data-i18n="reference_based">Reference-Based Analysis</span>
+                </div>
+
+                <div id="suitability-result" class="suitability-box">
+                    <!-- Populated -->
+                </div>
+
+                <div class="comparison-grid">
+                    <div class="comp-col">
+                        <h5 data-i18n="measured_npk">Measured NPK</h5>
+                        <ul class="comp-list" id="measured-list"></ul>
+                    </div>
+                    <div class="comp-col">
+                        <h5 data-i18n="crop_requirement">Crop Requirement</h5>
+                        <ul class="comp-list" id="requirement-list"></ul>
+                    </div>
+                    <div class="comp-col">
+                        <h5 data-i18n="nutrient_gap">Nutrient Gap</h5>
+                        <ul class="comp-list" id="gap-list"></ul>
+                    </div>
+                </div>
+
+                <div id="recommendation-result" class="recommendation-box">
+                    <h5 data-i18n="what_need">What does this need?</h5>
+                    <p id="recommendation-text"></p>
+                </div>
+
+                <div class="disclaimer">
+                    <i data-i18n="disclaimer_text">Validate nutrient source, compatibility and application rate using
+                        soil testing and agricultural guidance before field application.</i>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="save-reading-btn" class="btn btn-success" data-i18n="save_reading">Save Reading</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BEFORE / AFTER SLURRY ENRICHMENT -->
+        <div class="before-after-section card glassmorphism hidden" id="before-after-section">
+            <h3 data-i18n="before_after">Before vs After Enrichment</h3>
+            <div class="ba-grid">
+                <div class="ba-col">
+                    <h4>BEFORE</h4>
+                    <div id="ba-before-n">N: --</div>
+                    <div id="ba-before-p">P: --</div>
+                    <div id="ba-before-k">K: --</div>
+                </div>
+                <div class="ba-col">
+                    <h4>AFTER</h4>
+                    <div id="ba-after-n">N: --</div>
+                    <div id="ba-after-p">P: --</div>
+                    <div id="ba-after-k">K: --</div>
+                </div>
+                <div class="ba-col highlights">
+                    <h4>CHANGE</h4>
+                    <div id="ba-change-n">N: --</div>
+                    <div id="ba-change-p">P: --</div>
+                    <div id="ba-change-k">K: --</div>
+                </div>
+            </div>
+            <button id="retest-btn" class="btn btn-outline" style="margin-top:1rem;" data-i18n="test_after">Test After
+                Enrichment</button>
+        </div>
+
+        <!-- HISTORY SECTION -->
+        <div class="history-section card glassmorphism" id="history-section">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 data-i18n="history">History</h3>
+                <button id="clear-history-btn" class="btn btn-danger btn-sm" data-i18n="clear_history">Clear</button>
+            </div>
+
+            <div class="history-filters">
+                <select id="hist-mode-filter">
+                    <option value="all">All Modes</option>
+                    <option value="soil">Soil</option>
+                    <option value="slurry">Slurry</option>
+                </select>
+            </div>
+
+            <div class="table-responsive">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="date">Date</th>
+                            <th data-i18n="mode">Mode</th>
+                            <th>N (mg/kg)</th>
+                            <th>P (mg/kg)</th>
+                            <th>K (mg/kg)</th>
+                            <th data-i18n="crop">Crop</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <!-- Populated -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/soil-reference.js"></script>
+    <script src="data/slurry-reference.js"></script>
+
+    <script src="js/language.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/npk.js"></script>
+    <script src="js/aiEngine.js"></script>
+    <script src="js/recommendations.js"></script>
+    <script src="js/esp32.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

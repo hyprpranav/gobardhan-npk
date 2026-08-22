@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="GoBARDHAN NPK History — View, filter, export and manage all NPK readings from sensors and manual entry." />
+    <title>Soil Analysis — GoBARDHAN NPK</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>🌱 <span data-i18n="nav.soil.title">Soil Analysis</span></h1>
+                    </div>
+
+                    
+                    <div class="card">
+                        <div class="section-header">
+                            <h2><span class="icon">🌱</span> Soil NPK Entry</h2>
+                        </div>
+                        <div class="mode-toggle-bar" style="margin-bottom:var(--space-md);">
+                            <div>
+                                <div style="font-weight:600;color:var(--clr-text);font-size:0.95rem;">Input Mode</div>
+                                <div style="font-size:0.8rem;color:var(--clr-text-muted);">How do you want to provide soil data?</div>
+                            </div>
+                            <div class="toggle-group" role="group">
+                                <button class="toggle-btn active">✏️ Manual Entry</button>
+                                <button class="toggle-btn">📡 Sensor</button>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-md);margin-bottom:var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label">Nitrogen (N) mg/kg</label>
+                                <input type="number" class="form-control" placeholder="0" min="0" max="9999" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phosphorus (P) mg/kg</label>
+                                <input type="number" class="form-control" placeholder="0" min="0" max="9999" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Potassium (K) mg/kg</label>
+                                <input type="number" class="form-control" placeholder="0" min="0" max="9999" />
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-full" onclick="alert('Analysis triggered')">🔍 Analyse Soil</button>
+                        
+                        <div class="section-header" style="margin-top:var(--space-xl);">
+                             <h2><span class="icon">🌾</span> Crop Recommendation</h2>
+                        </div>
+                        <div class="empty-state">
+                            <p>Enter soil values to see crop recommendations.</p>
+                        </div>
+                        
+                        <div class="section-header" style="margin-top:var(--space-lg);">
+                            <h2><span class="icon">🤖</span> AI Explanation</h2>
+                        </div>
+                        <div class="alert alert-info">
+                            <p>AI insights will appear here.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <!-- Confirm Delete Modal -->
+    <div id="deleteModal"
+        style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);">
+        <div class="card card-lg" style="max-width:360px;width:90%;animation:toastIn 0.2s ease;">
+            <h3 style="font-family:var(--font-display);margin-bottom:var(--space-md);">Delete Reading?</h3>
+            <p style="color:var(--clr-text-secondary);font-size:0.9rem;margin-bottom:var(--space-lg);">This action
+                cannot be undone.</p>
+            <div style="display:flex;gap:var(--space-sm);">
+                <button class="btn btn-danger w-full" id="confirmDeleteBtn">Delete</button>
+                <button class="btn btn-ghost w-full" onclick="closeDeleteModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/recommendation-rules.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/sensor.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("soil-analysis.html");
+        
+        
+        
+        document.getElementById("topbar").innerHTML = buildTopbar("soil-analysis");
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("soil-analysis.html");
+        Lang.applyToPage();
+    </script>
+</body>
+
+</html>

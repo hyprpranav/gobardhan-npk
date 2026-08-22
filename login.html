@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GoBARDHAN NPK — Smart Slurry Nutrient Intelligence Platform. Login to access NPK analysis, crop recommendations, sensor monitoring and more." />
+  <title>Login — GoBARDHAN NPK</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* ── Login Page Specific ─────────────────────────────────────── */
+    body {
+      min-height:        100vh;
+      display:           flex;
+      align-items:       center;
+      justify-content:   center;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(39,174,96,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 70%, rgba(26,107,58,0.14) 0%, transparent 55%),
+        var(--clr-bg);
+      padding:           var(--space-md);
+    }
+
+    .login-container {
+      width:             100%;
+      max-width:         440px;
+      display:           flex;
+      flex-direction:    column;
+      gap:               var(--space-lg);
+    }
+
+    /* Hero banner */
+    .login-hero {
+      text-align:        center;
+      padding:           var(--space-xl) var(--space-lg) var(--space-lg);
+      background:        var(--grad-primary);
+      border-radius:     var(--radius-xl);
+      color:             #fff;
+      box-shadow:        var(--shadow-xl);
+      position:          relative;
+      overflow:          hidden;
+    }
+
+    .login-hero::before {
+      content:           '';
+      position:          absolute;
+      inset:             0;
+      background:        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.15) 0%, transparent 50%);
+    }
+
+    .login-hero .hero-icon {
+      font-size:         3.5rem;
+      margin-bottom:     var(--space-sm);
+      filter:            drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+
+    .login-hero .hero-name {
+      font-family:       var(--font-display);
+      font-size:         2rem;
+      font-weight:       800;
+      letter-spacing:    -0.02em;
+      color:             #fff;
+    }
+
+    .login-hero .hero-sub {
+      font-size:         0.9rem;
+      opacity:           0.85;
+      margin-top:        6px;
+    }
+
+    /* IoT visual indicators */
+    .iot-indicators {
+      display:           flex;
+      justify-content:   center;
+      gap:               var(--space-lg);
+      margin-top:        var(--space-md);
+    }
+
+    .iot-ind {
+      display:           flex;
+      flex-direction:    column;
+      align-items:       center;
+      gap:               4px;
+      font-size:         0.7rem;
+      opacity:           0.75;
+    }
+
+    .iot-ind .dot {
+      width:             8px;
+      height:            8px;
+      border-radius:     50%;
+      background:        #4ade80;
+      animation:         pulse-green 2s infinite;
+    }
+
+    /* Login card */
+    .login-card {
+      background:        var(--clr-surface);
+      border-radius:     var(--radius-xl);
+      padding:           var(--space-xl);
+      box-shadow:        var(--shadow-lg);
+      border:            1px solid var(--clr-border-light);
+    }
+
+    .login-card h2 {
+      font-family:       var(--font-display);
+      font-size:         1.3rem;
+      font-weight:       700;
+      color:             var(--clr-text);
+      margin-bottom:     4px;
+    }
+
+    .login-card .login-hint {
+      color:             var(--clr-text-secondary);
+      font-size:         0.875rem;
+      margin-bottom:     var(--space-lg);
+    }
+
+    .input-wrap {
+      position:          relative;
+    }
+
+    .input-wrap .form-control {
+      padding-right:     44px;
+    }
+
+    .input-wrap .toggle-pw {
+      position:          absolute;
+      right:             12px;
+      top:               50%;
+      transform:         translateY(-50%);
+      background:        none;
+      border:            none;
+      cursor:            pointer;
+      color:             var(--clr-text-muted);
+      font-size:         1rem;
+      display:           flex;
+      align-items:       center;
+      padding:           4px;
+      border-radius:     4px;
+      transition:        color var(--ease-fast);
+    }
+
+    .input-wrap .toggle-pw:hover { color: var(--clr-text); }
+
+    .login-form {
+      display:           flex;
+      flex-direction:    column;
+      gap:               var(--space-md);
+    }
+
+    .error-msg {
+      background:        rgba(231,76,60,0.08);
+      border:            1px solid rgba(231,76,60,0.25);
+      border-radius:     var(--radius-md);
+      padding:           10px 14px;
+      color:             var(--clr-low);
+      font-size:         0.875rem;
+      font-weight:       500;
+      display:           none;
+      align-items:       center;
+      gap:               8px;
+    }
+
+    .error-msg.show { display: flex; }
+
+    /* Language row */
+    .login-footer-row {
+      display:           flex;
+      align-items:       center;
+      justify-content:   space-between;
+      gap:               var(--space-sm);
+      flex-wrap:         wrap;
+    }
+
+    .lang-select {
+      padding:           6px 12px;
+      border-radius:     var(--radius-full);
+      border:            1.5px solid var(--clr-border);
+      background:        var(--clr-surface);
+      color:             var(--clr-text);
+      font-size:         0.85rem;
+      font-weight:       500;
+      cursor:            pointer;
+    }
+
+    .lang-select:focus {
+      border-color:      var(--clr-primary);
+    }
+
+    /* Note */
+    .prototype-note {
+      text-align:        center;
+      font-size:         0.72rem;
+      color:             var(--clr-text-muted);
+      padding:           var(--space-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .login-hero          { border-radius: var(--radius-lg); }
+      .login-card          { padding: var(--space-lg); }
+      .login-hero .hero-name { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-container">
+
+    <!-- Hero Banner -->
+    <div class="login-hero">
+      <div class="hero-icon">🌿</div>
+      <div class="hero-name" data-i18n="app.name">GoBARDHAN NPK</div>
+      <div class="hero-sub" data-i18n="app.subtitle">Smart Slurry Nutrient Intelligence</div>
+      <div class="iot-indicators">
+        <div class="iot-ind"><div class="dot"></div><span>NPK</span></div>
+        <div class="iot-ind"><div class="dot" style="background:#fbbf24;"></div><span>ESP32</span></div>
+        <div class="iot-ind"><div class="dot" style="background:#60a5fa;"></div><span>Cloud</span></div>
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div class="login-card">
+      <h2 data-i18n="login.title">Welcome Back</h2>
+      <p class="login-hint" data-i18n="login.subtitle">Sign in to your NPK platform</p>
+
+      <form class="login-form" id="loginForm" novalidate autocomplete="on">
+
+        <div id="loginError" class="error-msg" role="alert">
+          <span>⚠️</span>
+          <span data-i18n="login.error" id="loginErrorText">Invalid username or password.</span>
+        </div>
+
+        <!-- Username -->
+        <div class="form-group">
+          <label class="form-label" for="username" data-i18n="login.username">Username</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            class="form-control"
+            placeholder="admin"
+            autocomplete="username"
+            required
+            aria-required="true"
+            aria-describedby="loginError"
+          />
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="password" data-i18n="login.password">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="••••••••"
+              autocomplete="current-password"
+              required
+              aria-required="true"
+            />
+            <button
+              type="button"
+              class="toggle-pw"
+              id="togglePw"
+              aria-label="Show/hide password"
+              title="Show/hide password"
+            >👁️</button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          class="btn btn-primary btn-lg w-full"
+          id="loginBtn"
+          data-i18n="login.submit"
+        >Sign In</button>
+
+      </form>
+    </div>
+
+    <!-- Footer Row -->
+    <div class="login-footer-row">
+      <select
+        id="langSelect"
+        class="lang-select"
+        aria-label="Select Language"
+        title="Language"
+      >
+        <option value="en">🇬🇧 English</option>
+        <option value="ta">🇮🇳 தமிழ்</option>
+      </select>
+
+      <span class="text-xs text-muted" style="text-align:right;">
+        GoBARDHAN Biogas Project · Module 2
+      </span>
+    </div>
+
+    <p class="prototype-note">
+      Prototype — admin / admin123 &nbsp;|&nbsp; For demo purposes only.
+    </p>
+
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" role="region" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    // ── Language init ──────────────────────────────────────────────
+    const langSel = document.getElementById("langSelect");
+    langSel.value = Lang.getCurrent();
+    langSel.addEventListener("change", () => {
+      Lang.setLanguage(langSel.value);
+    });
+
+    // ── Redirect if already logged in ─────────────────────────────
+    if (Auth.isLoggedIn()) {
+      window.location.href = "dashboard.html";
+    }
+
+    // ── Password toggle ────────────────────────────────────────────
+    const pwInput  = document.getElementById("password");
+    const togglePw = document.getElementById("togglePw");
+
+    togglePw.addEventListener("click", () => {
+      const isHidden = pwInput.type === "password";
+      pwInput.type = isHidden ? "text" : "password";
+      togglePw.textContent = isHidden ? "🙈" : "👁️";
+    });
+
+    // ── Login submit ───────────────────────────────────────────────
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const errEl    = document.getElementById("loginError");
+      const btn      = document.getElementById("loginBtn");
+
+      errEl.classList.remove("show");
+
+      if (!username || !password) {
+        errEl.classList.add("show");
+        document.getElementById("loginErrorText").textContent =
+          "Please enter username and password.";
+        return;
+      }
+
+      btn.disabled   = true;
+      btn.textContent = "Signing in…";
+
+      // Small intentional delay for UX
+      setTimeout(() => {
+        const ok = Auth.login(username, password);
+        if (ok) {
+          btn.textContent = "✓ Success!";
+          setTimeout(() => { window.location.href = "dashboard.html"; }, 400);
+        } else {
+          errEl.classList.add("show");
+          document.getElementById("loginErrorText").textContent =
+            Lang.t("login.error");
+          btn.disabled    = false;
+          btn.textContent = Lang.t("login.submit");
+          document.getElementById("password").value = "";
+          document.getElementById("password").focus();
+        }
+      }, 500);
+    });
+  </script>
+</body>
+</html>
