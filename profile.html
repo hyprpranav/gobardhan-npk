@@ -41,7 +41,7 @@
 
                         <div class="card">
                             <div class="section-header" style="margin-bottom:var(--space-md);">
-                                <h2><span class="icon">🪪</span> Account Details</h2>
+                                <h2><span class="icon">🪪</span> <span data-i18n="prof.accountTitle">Account Details</span></h2>
                                 <span class="badge badge-primary" id="profileRoleBadge">User</span>
                             </div>
 
@@ -53,39 +53,47 @@
                                 <input type="file" id="avatarCameraInput" accept="image/*" capture="user" style="display:none;" onchange="handleAvatarUpload(event)" />
                                 <input type="file" id="avatarGalleryInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
                                 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-                                    <button type="button" class="btn btn-primary btn-sm" onclick="openProfileCamera()">📷 Camera Photo</button>
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarGalleryInput').click()">🖼️ Upload Photo</button>
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="openProfileCamera()">📷 <span data-i18n="prof.cameraBtn">Camera Photo</span></button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('avatarGalleryInput').click()">🖼️ <span data-i18n="prof.galleryBtn">Upload Photo</span></button>
                                 </div>
                                 <span id="avatarUploadStatus" style="font-size:0.78rem;color:var(--clr-text-muted);"></span>
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profEmail">Email ID (Immutable)</label>
+                                <label class="form-label" for="profEmail"><span data-i18n="login.email">Email ID</span> <span style="font-size:0.72rem;color:var(--clr-text-muted);" data-i18n="login.immutable">(Immutable)</span></label>
                                 <input type="email" id="profEmail" class="form-control" readonly disabled />
                             </div>
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profUsername">Username (Immutable)</label>
+                                <label class="form-label" for="profUsername"><span data-i18n="login.username">Username</span> <span style="font-size:0.72rem;color:var(--clr-text-muted);" data-i18n="login.immutable">(Immutable)</span></label>
                                 <input type="text" id="profUsername" class="form-control" readonly disabled />
                             </div>
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profName">Full Name</label>
+                                <label class="form-label" for="profName" data-i18n="login.fullName">Full Name</label>
                                 <input type="text" id="profName" class="form-control" />
                             </div>
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profPhone">Phone Number</label>
+                                <label class="form-label" for="profPhone" data-i18n="login.phone">Phone Number</label>
                                 <input type="tel" id="profPhone" class="form-control" />
                             </div>
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profLocation">Location</label>
-                                <input type="text" id="profLocation" class="form-control" />
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                                    <label class="form-label" for="profState" data-i18n="loc.state">State / UT</label>
+                                    <button type="button" id="profDetectLocBtn" class="btn btn-secondary btn-sm" onclick="detectProfileLocation()" style="min-height:32px;padding:4px 10px;font-size:0.76rem;">
+                                        📍 <span data-i18n="loc.detectBtn">Use Current Location</span>
+                                    </button>
+                                </div>
+                                <select id="profState" class="form-control" style="margin-bottom:8px;"></select>
+                                <label class="form-label" for="profDistrict" data-i18n="loc.district">District</label>
+                                <select id="profDistrict" class="form-control"></select>
+                                <span id="profLocStatus" style="font-size:0.78rem;color:var(--clr-text-muted);"></span>
                             </div>
 
-                            <button class="btn btn-primary btn-lg w-full" onclick="saveProfileDetails()">💾 Save Profile</button>
+                            <button class="btn btn-primary btn-lg w-full" onclick="saveProfileDetails()">💾 <span data-i18n="prof.saveBtn">Save Profile</span></button>
                         </div>
 
                         <div class="card">
                             <div class="section-header" style="margin-bottom:var(--space-md);">
-                                <h2><span class="icon">🔐</span> Security &amp; Preferences</h2>
+                                <h2><span class="icon">🔐</span> <span data-i18n="prof.securityTitle">Security &amp; Preferences</span></h2>
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
@@ -98,7 +106,7 @@
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profileTheme">Appearance Theme</label>
+                                <label class="form-label" for="profileTheme" data-i18n="prof.themeLabel">Appearance Theme</label>
                                 <select id="profileTheme" class="form-control" onchange="Theme.applyTheme(this.value, true)">
                                     <option value="light">☀️ Light Mode</option>
                                     <option value="dark">🌙 Dark Mode</option>
@@ -106,26 +114,26 @@
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="profileCrop">Default Crop</label>
+                                <label class="form-label" for="profileCrop" data-i18n="prof.defaultCrop">Default Crop</label>
                                 <select id="profileCrop" class="form-control" onchange="setDefaultCrop(this.value)"></select>
                             </div>
 
                             <div class="divider"></div>
 
                             <div class="form-group" style="margin-bottom:10px;">
-                                <label class="form-label" for="curPassword">Current Password</label>
+                                <label class="form-label" for="curPassword" data-i18n="prof.curPw">Current Password</label>
                                 <input type="password" id="curPassword" class="form-control" placeholder="••••••••" />
                             </div>
                             <div class="form-group" style="margin-bottom:10px;">
-                                <label class="form-label" for="newPassword">New Password</label>
+                                <label class="form-label" for="newPassword" data-i18n="prof.newPw">New Password</label>
                                 <input type="password" id="newPassword" class="form-control" placeholder="Min 6 characters" />
                             </div>
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" for="confPassword">Confirm Password</label>
+                                <label class="form-label" for="confPassword" data-i18n="prof.confPw">Confirm Password</label>
                                 <input type="password" id="confPassword" class="form-control" placeholder="••••••••" />
                             </div>
 
-                            <button class="btn btn-secondary w-full" onclick="updateUserPassword()" style="margin-bottom:10px;">🔑 Change Password</button>
+                            <button class="btn btn-secondary w-full" onclick="updateUserPassword()" style="margin-bottom:10px;">🔑 <span data-i18n="prof.changePwBtn">Change Password</span></button>
                             <button class="btn btn-danger w-full" data-action="logout">🚪 <span data-i18n="profile.logout">Logout</span></button>
                         </div>
 
@@ -148,6 +156,8 @@
     <script src="js/cloudinary.js"></script>
     <script src="js/auth.js"></script>
     <script src="data/crops.js"></script>
+    <script src="data/india-locations.js"></script>
+    <script src="js/weather.js"></script>
     <script src="js/aiService.js"></script>
     <script src="js/camera.js"></script>
     <script src="js/app.js"></script>
@@ -164,19 +174,56 @@
             sel.value = Auth.getSession().defaultCrop || "rice";
         }
 
+        let _profileCoords = null;
+
+        function refreshLocationDropdowns(stateEn, districtEn) {
+            renderIndiaLocationSelects(
+                document.getElementById("profState"),
+                document.getElementById("profDistrict"),
+                stateEn !== undefined ? { stateEn, districtEn } : {}
+            );
+        }
+
+        async function detectProfileLocation() {
+            const stEl = document.getElementById("profState");
+            const dtEl = document.getElementById("profDistrict");
+            const statusEl = document.getElementById("profLocStatus");
+            const btn = document.getElementById("profDetectLocBtn");
+            btn.disabled = true;
+            try {
+                const res = await detectAndFillLocationSelects(stEl, dtEl, statusEl);
+                _profileCoords = res.coords || null;
+                showToast(`📍 ${res.locationText}`, "success");
+            } catch (err) {
+                showToast(err.message || "Could not detect location.", "error");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
         async function saveProfileDetails() {
             const name = document.getElementById("profName").value.trim();
             const phone = document.getElementById("profPhone").value.trim();
-            const location = document.getElementById("profLocation").value.trim();
+            const state = document.getElementById("profState").value.trim();
+            const district = document.getElementById("profDistrict").value.trim();
             if (!name) { showToast("Name cannot be empty.", "warning"); return; }
+            if (!state || !district) { showToast(Lang.t("loc.pickRequired"), "warning"); return; }
+
+            const location = `${district}, ${state}`;
+            let coords = _profileCoords;
+            if (!coords || (Auth.getSession().location || "") !== location) {
+                coords = await WeatherService.geocodeIndianPlace(district, state) || Auth.getSession().locationCoords || null;
+            }
 
             try {
                 await Auth.updateProfile({
-                    name, phone, location,
+                    name, phone, location, state, district,
+                    locationCoords: coords,
                     defaultCrop: document.getElementById("profileCrop").value,
                     language: document.getElementById("profileLang").value,
                     theme: document.getElementById("profileTheme").value
                 });
+                _profileCoords = coords;
                 refreshShellIdentity();
                 showToast("Profile saved to Firebase.", "success");
             } catch (err) {
@@ -204,8 +251,16 @@
         function changeLanguage(code) {
             Lang.setLanguage(code, true);
             populateCrops();
+            refreshLocationDropdowns();
             showToast("Language saved.", "success");
         }
+
+        Lang.onChange(() => {
+            populateCrops();
+            refreshLocationDropdowns();
+            const profLang = document.getElementById("profileLang");
+            if (profLang) profLang.value = Lang.getCurrent();
+        });
 
         function setDefaultCrop(id) {
             Auth.updateProfile({ defaultCrop: id }).catch(() => {});
@@ -270,7 +325,19 @@
             document.getElementById("profUsername").value = s.username || "";
             document.getElementById("profName").value = s.name || "";
             document.getElementById("profPhone").value = s.phone || "";
-            document.getElementById("profLocation").value = s.location || "";
+            _profileCoords = s.locationCoords || null;
+            const parsed = (s.state && s.district)
+                ? { stateEn: s.state, districtEn: s.district }
+                : parseSavedLocationString(s.location);
+            refreshLocationDropdowns(parsed.stateEn || "Tamil Nadu", parsed.districtEn || "");
+            try {
+                if (!s.district && navigator.permissions?.query) {
+                    const perm = await navigator.permissions.query({ name: "geolocation" });
+                    if (perm.state === "granted") {
+                        detectProfileLocation().catch(() => {});
+                    }
+                }
+            } catch { /* ignore */ }
             document.getElementById("profileRoleBadge").textContent = Auth.isAdmin() ? "Administrator" : "Approved User";
             document.getElementById("profileLang").value = Lang.getCurrent();
             document.getElementById("profileTheme").value = Theme.getCurrent();

@@ -271,8 +271,22 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="regLocation" data-i18n="login.location">District / Location (Tamil Nadu)</label>
-          <input type="text" id="regLocation" class="form-control" placeholder="Thanjavur, Tamil Nadu" />
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label class="form-label" for="regState" data-i18n="loc.state">State / UT</label>
+            <button type="button" id="regDetectLocBtn" class="btn btn-secondary btn-sm" onclick="detectSignupLocation()" style="min-height:32px;padding:4px 10px;font-size:0.76rem;">
+              📍 <span data-i18n="loc.detectBtn">Use Current Location</span>
+            </button>
+          </div>
+          <div class="reg-grid">
+            <div class="form-group">
+              <select id="regState" class="form-control" required aria-label="State"></select>
+            </div>
+            <div class="form-group">
+              <label class="sr-only" for="regDistrict" data-i18n="loc.district">District</label>
+              <select id="regDistrict" class="form-control" required aria-label="District"></select>
+            </div>
+          </div>
+          <span id="regLocStatus" style="font-size:0.78rem;color:var(--clr-text-muted);"></span>
         </div>
 
         <div class="form-group">
@@ -300,14 +314,37 @@
   <script src="js/language.js"></script>
   <script src="js/firebase.js"></script>
   <script src="js/auth.js"></script>
+  <script src="data/india-locations.js"></script>
 
   <script>
+    let _signupCoords = null;
     const langSel = document.getElementById("langSelect");
     langSel.value = Lang.getCurrent();
     langSel.addEventListener("change", () => {
       Lang.setLanguage(langSel.value, false);
       updateThemeBtnLabel();
+      renderIndiaLocationSelects(
+        document.getElementById("regState"),
+        document.getElementById("regDistrict")
+      );
     });
+
+    async function detectSignupLocation() {
+      const stEl = document.getElementById("regState");
+      const dtEl = document.getElementById("regDistrict");
+      const statusEl = document.getElementById("regLocStatus");
+      const btn = document.getElementById("regDetectLocBtn");
+      btn.disabled = true;
+      try {
+        const res = await detectAndFillLocationSelects(stEl, dtEl, statusEl);
+        _signupCoords = res.coords || null;
+        showMessage("success", `📍 ${res.locationText}`);
+      } catch (err) {
+        showMessage("error", err.message || "Could not detect location. Please select manually.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     function updateThemeBtnLabel() {
       const isDark = Theme.getCurrent() === "dark";
@@ -355,6 +392,19 @@
       if (params.get("tab") === "signup" || params.get("tab") === "register") {
         switchAuthTab("register");
       }
+      renderIndiaLocationSelects(
+        document.getElementById("regState"),
+        document.getElementById("regDistrict"),
+        { stateEn: "Tamil Nadu", districtEn: "Coimbatore" }
+      );
+      try {
+        if (navigator.permissions?.query) {
+          const perm = await navigator.permissions.query({ name: "geolocation" });
+          if (perm.state === "granted") {
+            detectSignupLocation().catch(() => {});
+          }
+        }
+      } catch { /* ignore */ }
       await Auth.init();
       if (Auth.isLoggedIn()) {
         window.location.href = "dashboard.html";
@@ -398,7 +448,9 @@
       const username = document.getElementById("regUsername").value.trim();
       const email = document.getElementById("regEmail").value.trim();
       const phone = document.getElementById("regPhone").value.trim();
-      const location = document.getElementById("regLocation").value.trim();
+      const state = document.getElementById("regState").value.trim();
+      const district = document.getElementById("regDistrict").value.trim();
+      const location = district && state ? `${district}, ${state}` : state;
       const password = document.getElementById("regPassword").value;
       const btn = document.getElementById("regBtn");
 
@@ -406,11 +458,18 @@
         showMessage("error", Lang.t("login.regInvalid"));
         return;
       }
+      if (!state || !district) {
+        showMessage("error", Lang.t("loc.pickRequired"));
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = Lang.t("common.loading");
       try {
-        const res = await Auth.register({ name, username, email, phone, location, password });
+        const res = await Auth.register({
+          name, username, email, phone, location, state, district,
+          locationCoords: _signupCoords, password
+        });
         if (res.pendingApproval) {
           switchAuthTab("signin");
           showMessage("pending", Lang.t("login.requestSubmitted"));

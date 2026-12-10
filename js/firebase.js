@@ -93,6 +93,8 @@ const FirebaseDB = (() => {
       email: data.email || "",
       phone: data.phone || "",
       location: data.location || (window.CONFIG?.DEFAULT_LOCATION?.name || "Coimbatore, Tamil Nadu"),
+      state: data.state || "",
+      district: data.district || "",
       locationCoords: data.locationCoords || {
         lat: window.CONFIG?.DEFAULT_LOCATION?.lat || 11.0168,
         lon: window.CONFIG?.DEFAULT_LOCATION?.lon || 76.9558

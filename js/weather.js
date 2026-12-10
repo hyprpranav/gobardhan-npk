@@ -54,6 +54,27 @@ const WeatherService = (() => {
     }
   }
 
+  async function geocodeIndianPlace(districtName, stateName) {
+    const q = (districtName || stateName || "").trim();
+    if (!q) return null;
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=en&format=json`;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const hits = (data.results || []).filter((r) => r.country_code === "IN");
+      const pick = hits[0] || (data.results || [])[0];
+      if (!pick) return null;
+      return {
+        lat: Number(pick.latitude.toFixed(4)),
+        lon: Number(pick.longitude.toFixed(4)),
+        zone: stateName || pick.admin1 || "India"
+      };
+    } catch {
+      return null;
+    }
+  }
+
   function detectBrowserLocation() {
     return new Promise((resolve, reject) => {
       if (!("geolocation" in navigator)) {
@@ -65,27 +86,65 @@ const WeatherService = (() => {
           const lat = Number(pos.coords.latitude.toFixed(4));
           const lon = Number(pos.coords.longitude.toFixed(4));
           let name = `${lat}, ${lon}`;
+          let state = "";
+          let district = "";
           try {
-            const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=en`);
             if (geoRes.ok) {
               const g = await geoRes.json();
-              const city = g.address?.city || g.address?.town || g.address?.village || g.address?.county;
-              const state = g.address?.state;
-              if (city) name = state ? `${city}, ${state}` : city;
+              const a = g.address || {};
+              const matched = window.matchIndianLocation?.(a.state, [
+                a.state_district, a.county, a.city, a.town, a.suburb
+              ]);
+              if (matched?.stateEn) {
+                state = matched.stateEn;
+                district = matched.districtEn || "";
+                name = district ? `${district}, ${state}` : state;
+              } else {
+                const city = a.state_district || a.city || a.town || a.village || a.county;
+                if (city) name = a.state ? `${city}, ${a.state}` : city;
+              }
             }
           } catch { /* fallback */ }
-          const loc = { name, lat, lon, zone: "GPS Location" };
-          await setLocation(loc);
+          const loc = { name, lat, lon, zone: state || "GPS Location", state, district };
+          if (window.Auth?.isLoggedIn?.()) {
+            const profPatch = {
+              location: loc.name,
+              locationCoords: { lat, lon, zone: loc.zone }
+            };
+            if (state) profPatch.state = state;
+            if (district) profPatch.district = district;
+            await window.Auth.updateProfile(profPatch).catch(() => {});
+          }
+          _activeLocation = loc;
+          _cachedWeather = null;
+          window._userLocation = loc;
           resolve(loc);
         },
         (err) => reject(err),
-        { timeout: 7000, maximumAge: 300000 }
+        { timeout: 8000, maximumAge: 300000 }
       );
     });
   }
 
   async function getWeather(forceRefresh = false) {
-    const loc = getSavedLocation();
+    let loc = getSavedLocation();
+    const sess = window.Auth?.getSession?.() || {};
+    if (!_activeLocation && !sess.locationCoords?.lat && (sess.district || sess.location)) {
+      const geo = await geocodeIndianPlace(sess.district || sess.location.split(",")[0], sess.state || "");
+      if (geo) {
+        loc = {
+          name: sess.location || `${sess.district}, ${sess.state}`,
+          lat: geo.lat,
+          lon: geo.lon,
+          zone: geo.zone
+        };
+        _activeLocation = loc;
+        if (window.Auth?.isLoggedIn?.()) {
+          window.Auth.updateProfile({ locationCoords: geo }).catch(() => {});
+        }
+      }
+    }
     window._userLocation = loc;
 
     if (!forceRefresh && _cachedWeather &&
@@ -135,6 +194,7 @@ const WeatherService = (() => {
     PRESET_LOCATIONS,
     getSavedLocation,
     setLocation,
+    geocodeIndianPlace,
     detectBrowserLocation,
     getWeather
   };

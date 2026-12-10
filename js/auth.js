@@ -138,7 +138,7 @@ const Auth = (() => {
     return getSession();
   }
 
-  async function register({ name, username, email, phone, location, password }) {
+  async function register({ name, username, email, phone, location, state, district, locationCoords, password }) {
     await window.FirebaseDB.init();
     if (!window.FirebaseDB.isAvailable()) {
       throw new Error("Firebase is not initialized.");
@@ -164,6 +164,9 @@ const Auth = (() => {
       email: email.trim(),
       phone: (phone || "").trim(),
       location: (location || "").trim(),
+      state: (state || "").trim(),
+      district: (district || "").trim(),
+      locationCoords: locationCoords || null,
       language: window.Lang?.getCurrent?.() || "en",
       theme: window.Theme?.getCurrent?.() || "light"
     });
@@ -238,6 +241,8 @@ const Auth = (() => {
       name: _currentProfile?.name || _currentUser.displayName || "",
       phone: _currentProfile?.phone || "",
       location: _currentProfile?.location || "",
+      state: _currentProfile?.state || "",
+      district: _currentProfile?.district || "",
       locationCoords: _currentProfile?.locationCoords || null,
       avatarUrl: _currentProfile?.avatarUrl || "",
       defaultCrop: _currentProfile?.defaultCrop || "rice",
