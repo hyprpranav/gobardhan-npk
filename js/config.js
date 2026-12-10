@@ -10,11 +10,12 @@
 const CONFIG = {
   APP_NAME: "GoBARDHAN",
   APP_SUBTITLE: "Smart Slurry & Soil Nutrient Intelligence",
-  APP_VERSION: "2.1.0",
+  APP_VERSION: "2.2.0",
   BUILD_DATE: "2026-12-10",
 
-  // ─── Admin Identity (Account created & verified in Firebase Auth) ──
+  // ─── Admin Identity (Verified UID & Email in Firebase Auth) ──────
   ADMIN: {
+    uid: "0g4uBPa6h9dVaRQLdU5KQd9VHoC3",
     name: "Sheik Davood K",
     email: "sheikdavood@gmail.com",
     username: "sheikdavood"
@@ -32,12 +33,18 @@ const CONFIG = {
     appId: "1:528372014496:web:4ba5ed905794b894f8d8c5"
   },
 
-  // ─── Sensor Telemetry Thresholds ──────────────────────────────────
+  // ─── Cloudinary Image Storage (Free Tier — Unsigned Preset) ───────
+  // Can be set here OR configured live inside Admin Panel -> System Settings
+  CLOUDINARY: {
+    cloudName: "",
+    uploadPreset: "",
+    folder: "gobardhan_npk"
+  },
+
   SENSOR: {
     OFFLINE_TIMEOUT_MS: 45000
   },
 
-  // ─── Application Defaults ─────────────────────────────────────────
   DEFAULT_LANGUAGE: "en",
   DEFAULT_THEME: "light",
   DEFAULT_CROP: "rice",
@@ -55,6 +62,7 @@ const CONFIG = {
     max: 9999
   },
 
+  MAX_SCAN_IMAGES: 5,
   MAX_HISTORY_RECORDS: 300,
   HISTORY_EXPORT_FILENAME: "gobardhan-npk-history.csv",
 
@@ -67,8 +75,7 @@ const CONFIG = {
     provider: "google-gemini",
     enabled: true,
     model: "gemini-1.5-flash",
-    functionName: "analyzeWithGemini",
-    customEndpoint: ""
+    functionName: "analyzeWithGemini"
   }
 };
 

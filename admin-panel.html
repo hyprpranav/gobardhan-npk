@@ -147,6 +147,18 @@
                                     <label class="form-label" for="sysOfflineSec">Sensor Offline Timeout (sec)</label>
                                     <input type="number" id="sysOfflineSec" class="form-control" value="45" min="15" max="600" />
                                 </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysCloudName">Cloudinary Cloud Name</label>
+                                    <input type="text" id="sysCloudName" class="form-control" placeholder="e.g., dxyz123abc" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysCloudPreset">Cloudinary Unsigned Preset</label>
+                                    <input type="text" id="sysCloudPreset" class="form-control" placeholder="e.g., gobardhan_unsigned" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysCloudFolder">Cloudinary Folder</label>
+                                    <input type="text" id="sysCloudFolder" class="form-control" value="gobardhan_npk" />
+                                </div>
                             </div>
                             <button class="btn btn-primary btn-lg" onclick="saveSystemSettings()">💾 Save System Settings</button>
                         </div>
@@ -194,6 +206,7 @@
     <script src="js/theme.js"></script>
     <script src="js/language.js"></script>
     <script src="js/firebase.js"></script>
+    <script src="js/cloudinary.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/history.js"></script>
     <script src="js/app.js"></script>
@@ -225,6 +238,13 @@
             populateInspectSelect();
         }
 
+        function avatarChip(url, name) {
+            if (url) {
+                return `<img src="${url}" alt="${name || "User"}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--clr-primary);flex-shrink:0;" />`;
+            }
+            return `<div style="width:40px;height:40px;border-radius:50%;background:var(--clr-bg-alt);border:1px solid var(--clr-border);display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;">👤</div>`;
+        }
+
         function renderPendingList() {
             const pending = Object.entries(_usersMap)
                 .map(([uid, obj]) => ({ uid, ...(obj.profile || {}) }))
@@ -239,10 +259,13 @@
 
             container.innerHTML = pending.map((u) => `
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
-                <div>
-                  <div style="font-weight:700;font-size:1rem;">${u.name || "Applicant"} <span class="chip">@${u.username || "—"}</span></div>
-                  <div style="font-size:0.84rem;color:var(--clr-text-secondary);">${u.email} · ${u.phone || "No phone"} · ${u.location || "No location"}</div>
-                  <div style="font-size:0.75rem;color:var(--clr-text-muted);">Requested: ${u.createdAt ? formatTimestamp(u.createdAt) : "—"}</div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                  ${avatarChip(u.avatarUrl, u.name)}
+                  <div>
+                    <div style="font-weight:700;font-size:1rem;">${u.name || "Applicant"} <span class="chip">@${u.username || "—"}</span></div>
+                    <div style="font-size:0.84rem;color:var(--clr-text-secondary);">${u.email} · ${u.phone || "No phone"} · ${u.location || "No location"}</div>
+                    <div style="font-size:0.75rem;color:var(--clr-text-muted);">Requested: ${u.createdAt ? formatTimestamp(u.createdAt) : "—"}</div>
+                  </div>
                 </div>
                 <div style="display:flex;gap:8px;">
                   <button class="btn btn-primary" onclick="reviewUser('${u.uid}', true)">✅ Approve</button>
@@ -277,7 +300,12 @@
                     ? `<span class="badge badge-high">Pending</span>`
                     : (u.active ? `<span class="badge badge-optimal">Active</span>` : `<span class="badge badge-low">Disabled</span>`);
                 return `<tr style="border-bottom:1px solid var(--clr-border-light);">
-                  <td style="padding:10px;font-weight:600;">${u.name || "—"} ${u.role === "admin" ? `<span class="badge badge-primary">Admin</span>` : ""}</td>
+                  <td style="padding:10px;font-weight:600;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      ${avatarChip(u.avatarUrl, u.name)}
+                      <span>${u.name || "—"} ${u.role === "admin" ? `<span class="badge badge-primary">Admin</span>` : ""}</span>
+                    </div>
+                  </td>
                   <td style="padding:10px;">@${u.username || "—"}</td>
                   <td style="padding:10px;">${u.email}</td>
                   <td style="padding:10px;">${u.phone || "—"}<br/><span style="font-size:0.76rem;color:var(--clr-text-muted);">${u.location || ""}</span></td>
@@ -384,13 +412,17 @@
                 : `<tr><td colspan="6" style="padding:16px;text-align:center;">No readings recorded for selection.</td></tr>`;
 
             document.getElementById("adminScansGrid").innerHTML = scans.length
-                ? scans.map((s) => `
-                  <div style="padding:10px;background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
-                    ${s.imageDataUrl ? `<img src="${s.imageDataUrl}" alt="Scan" style="width:100%;height:130px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:8px;" />` : ""}
-                    <div style="font-weight:700;font-size:0.86rem;">${s.userLabel} · ${s.cropName || s.sampleType}</div>
+                ? scans.map((s) => {
+                  const urls = Array.isArray(s.imageUrls) && s.imageUrls.length ? s.imageUrls : (s.imageDataUrl ? [s.imageDataUrl] : []);
+                  return `<div style="padding:10px;background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
+                    ${urls.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin-bottom:8px;">
+                      ${urls.map((u) => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Scan" style="width:100%;height:78px;object-fit:cover;border-radius:var(--radius-sm);" /></a>`).join("")}
+                    </div>` : ""}
+                    <div style="font-weight:700;font-size:0.86rem;">${s.userLabel} · ${s.cropName || s.sampleType} (${urls.length} photo${urls.length === 1 ? "" : "s"})</div>
                     <div style="font-size:0.75rem;color:var(--clr-text-muted);margin-bottom:4px;">${formatTimestamp(s.timestamp)}</div>
-                    <div style="font-size:0.8rem;color:var(--clr-text-secondary);">${(s.aiSummary || "").slice(0, 120)}…</div>
-                  </div>`).join("")
+                    <div style="font-size:0.8rem;color:var(--clr-text-secondary);">${(s.aiSummary || "").slice(0, 140)}…</div>
+                  </div>`;
+                }).join("")
                 : `<p style="color:var(--clr-text-muted);">No image scans uploaded yet.</p>`;
         }
 
@@ -405,6 +437,9 @@
             if (s.aiProvider) document.getElementById("sysAiProvider").value = s.aiProvider;
             if (s.aiModel) document.getElementById("sysAiModel").value = s.aiModel;
             if (s.deviceOfflineSec) document.getElementById("sysOfflineSec").value = s.deviceOfflineSec;
+            if (s.cloudinaryCloudName) document.getElementById("sysCloudName").value = s.cloudinaryCloudName;
+            if (s.cloudinaryUploadPreset) document.getElementById("sysCloudPreset").value = s.cloudinaryUploadPreset;
+            if (s.cloudinaryFolder) document.getElementById("sysCloudFolder").value = s.cloudinaryFolder;
         }
 
         async function saveSystemSettings() {
@@ -412,9 +447,13 @@
                 weatherProvider: document.getElementById("sysWeatherProvider").value,
                 aiProvider: document.getElementById("sysAiProvider").value,
                 aiModel: document.getElementById("sysAiModel").value.trim(),
-                deviceOfflineSec: Number(document.getElementById("sysOfflineSec").value) || 45
+                deviceOfflineSec: Number(document.getElementById("sysOfflineSec").value) || 45,
+                cloudinaryCloudName: document.getElementById("sysCloudName").value.trim(),
+                cloudinaryUploadPreset: document.getElementById("sysCloudPreset").value.trim(),
+                cloudinaryFolder: document.getElementById("sysCloudFolder").value.trim() || "gobardhan_npk"
             });
-            showToast(res.success ? "System settings saved to Firebase." : "Failed.", res.success ? "success" : "error");
+            window.CloudinaryService?.clearCache?.();
+            showToast(res.success ? "System & Cloudinary settings saved to Firebase." : "Failed.", res.success ? "success" : "error");
         }
 
         document.addEventListener("DOMContentLoaded", async () => {

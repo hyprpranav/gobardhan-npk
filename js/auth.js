@@ -15,6 +15,7 @@ const Auth = (() => {
   let _isAdmin = false;
 
   const ADMIN_EMAIL = () => (window.CONFIG?.ADMIN?.email || "sheikdavood@gmail.com").toLowerCase();
+  const ADMIN_UID = () => window.CONFIG?.ADMIN?.uid || "0g4uBPa6h9dVaRQLdU5KQd9VHoC3";
 
   async function init() {
     if (_readyPromise) return _readyPromise;
@@ -59,7 +60,7 @@ const Auth = (() => {
       claimAdmin = tokenRes?.claims?.admin === true;
     } catch { /* ignore */ }
 
-    const isPrimaryAdmin = emailLower === ADMIN_EMAIL();
+    const isPrimaryAdmin = user.uid === ADMIN_UID() || emailLower === ADMIN_EMAIL();
     _isAdmin = claimAdmin || isPrimaryAdmin;
 
     let profile = await window.FirebaseDB.getUserProfile(user.uid);
@@ -238,6 +239,7 @@ const Auth = (() => {
       phone: _currentProfile?.phone || "",
       location: _currentProfile?.location || "",
       locationCoords: _currentProfile?.locationCoords || null,
+      avatarUrl: _currentProfile?.avatarUrl || "",
       defaultCrop: _currentProfile?.defaultCrop || "rice",
       language: _currentProfile?.language || "en",
       theme: _currentProfile?.theme || "light",

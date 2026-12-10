@@ -14,6 +14,10 @@ const AIService = (() => {
       return "AI insights are disabled in Admin System Settings.";
     }
 
+    const images = Array.isArray(promptData.images)
+      ? promptData.images.slice(0, 5).map((img) => ({ base64: img.base64, mimeType: img.mimeType }))
+      : [];
+
     const payload = {
       slurry: promptData.slurry || promptData.npk || null,
       soil: promptData.soil || null,
@@ -24,8 +28,9 @@ const AIService = (() => {
       weather: promptData.weather || window._weatherData?.current || {},
       question: promptData.question || "",
       language: window.Lang?.getCurrent?.() || "en",
-      imageBase64: promptData.imageBase64 || null,
-      imageMimeType: promptData.imageMimeType || null,
+      images,
+      imageBase64: promptData.imageBase64 || images[0]?.base64 || null,
+      imageMimeType: promptData.imageMimeType || images[0]?.mimeType || null,
       model: aiCfg.model || "gemini-1.5-flash"
     };
 
@@ -46,13 +51,14 @@ const AIService = (() => {
     const so = p.soil || {};
     const cropName = p.cropName || "selected Tamil Nadu crop";
     const loc = p.location || "Tamil Nadu";
-    const hasImg = Boolean(p.imageBase64);
+    const imgCount = Array.isArray(p.images) && p.images.length ? p.images.length : (p.imageBase64 ? 1 : 0);
+    const hasImg = imgCount > 0;
     const lang = p.language || "en";
 
     if (lang === "ta") {
       return [
         hasImg
-          ? `**படம் பதிவு செய்யப்பட்டது (AI கிளவுட் பதில் இல்லை):** உங்கள் புகைப்படம் Firebase-ல் பாதுகாப்பாக சேமிக்கப்பட்டது. நேரடி Gemini AI படப் பகுப்பாய்வுக்கு Cloud Function (\`GEMINI_API_KEY\`) பயன்படுத்தவும்.`
+          ? `**${imgCount} படம்(ங்கள்) Cloudinary & Firebase-ல் சேமிக்கப்பட்டது:** நேரடி Gemini AI படப் பகுப்பாய்வுக்கு Cloud Function (\`GEMINI_API_KEY\`) பயன்படுத்தவும்.`
           : `**குறிப்பு அடிப்படையிலான பகுப்பாய்வு (${loc}):**`,
         `**மண் NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
         `**சாணி (Slurry) NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,
@@ -63,7 +69,7 @@ const AIService = (() => {
     if (lang === "hi") {
       return [
         hasImg
-          ? `**छवि सहेजी गई (स्थानीय सारांश):** आपकी तस्वीर Firebase में सुरक्षित है। लाइव Gemini AI छवि विश्लेषण के लिए Cloud Function (\`GEMINI_API_KEY\`) सक्रिय करें।`
+          ? `**${imgCount} छवि(याँ) Cloudinary & Firebase में सहेजी गईं:** लाइव Gemini AI छवि विश्लेषण के लिए Cloud Function (\`GEMINI_API_KEY\`) सक्रिय करें।`
           : `**नियम-आधारित कृषि सारांश (${loc}):**`,
         `**मिट्टी NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
         `**स्लरी NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,
@@ -73,7 +79,7 @@ const AIService = (() => {
 
     return [
       hasImg
-        ? `**Image Saved to Your Account:** Photo captured and stored under your Firebase profile. Deploy \`analyzeWithGemini\` with \`GEMINI_API_KEY\` secret for live multimodal crop quality inspection.`
+        ? `**${imgCount} Photo(s) Saved to Cloud:** Photos uploaded and linked to your Firebase profile. Deploy \`analyzeWithGemini\` with \`GEMINI_API_KEY\` secret for live 5-photo multimodal AI crop inspection.`
         : `**Structured Agronomic Summary (${loc}):**`,
       `**Soil NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
       `**Slurry NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,

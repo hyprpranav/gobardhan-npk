@@ -55,40 +55,40 @@
                             <span class="badge badge-primary" id="kitSessionBadge">Hardware Kit</span>
                         </div>
                         <p style="font-size:0.86rem;color:var(--clr-text-secondary);margin-bottom:var(--space-md);">
-                            Capture a crop, leaf, soil, or slurry photo directly with your mobile camera or upload from gallery.
+                            Capture or upload up to <strong>5 crop / leaf / soil / slurry photos</strong>. All photos are stored in Cloudinary + Firebase and analyzed together by AI.
                         </p>
 
                         <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSelectedImage(event)" />
-                        <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleSelectedImage(event)" />
+                        <input type="file" id="galleryInput" accept="image/*" multiple style="display:none;" onchange="handleSelectedImage(event)" />
 
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
                             <button type="button" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('cameraInput').click()">
                                 📷 <span data-i18n="dashboard.openCamera">Open Camera</span>
                             </button>
                             <button type="button" class="btn btn-secondary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('galleryInput').click()">
-                                🖼️ <span data-i18n="dashboard.uploadGallery">Upload from Gallery</span>
+                                🖼️ <span data-i18n="dashboard.uploadGallery">Upload from Gallery (Up to 5)</span>
                             </button>
                             <button type="button" class="btn btn-accent btn-lg" style="min-height:54px;font-size:0.95rem;" id="bindKitBtn" onclick="linkHardwareKit()">
                                 📡 <span data-i18n="dashboard.bindKit">Connect Kit to My Account</span>
                             </button>
                         </div>
 
-                        <!-- Preview & AI Result Area -->
+                        <!-- Multi-Photo (Max 5) Preview & AI Result Area -->
                         <div id="scanPreviewArea" style="display:none;margin-top:var(--space-md);padding:var(--space-md);background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
-                            <div style="display:flex;gap:var(--space-md);flex-wrap:wrap;align-items:flex-start;">
-                                <img id="scanPreviewImg" alt="Crop or Sample Preview" style="width:140px;height:140px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--clr-border);" />
-                                <div style="flex:1;min-width:220px;">
-                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                                        <select id="scanSampleKind" class="form-control" style="flex:1;min-width:130px;">
-                                            <option value="crop">🌾 Crop / Leaf Quality</option>
-                                            <option value="soil">🌱 Soil Sample</option>
-                                            <option value="slurry">🧪 Biogas Slurry</option>
-                                        </select>
-                                        <button type="button" class="btn btn-primary" id="btnRunImageAI" onclick="analyzeUploadedImage()">✨ Analyse Photo + NPK</button>
-                                    </div>
-                                    <div id="scanAiResult" style="font-size:0.88rem;line-height:1.55;color:var(--clr-text-secondary);"></div>
-                                </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+                                <strong id="scanPhotoCount">Selected Photos: 0 / 5</strong>
+                                <button type="button" class="btn btn-ghost btn-sm" onclick="clearScanPhotos()">🗑️ Clear Photos</button>
                             </div>
+                            <div id="scanThumbsRow" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"></div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                                <select id="scanSampleKind" class="form-control" style="flex:1;min-width:160px;">
+                                    <option value="crop">🌾 Crop / Leaf Quality (Multi-Photo)</option>
+                                    <option value="soil">🌱 Soil Sample</option>
+                                    <option value="slurry">🧪 Biogas Slurry</option>
+                                </select>
+                                <button type="button" class="btn btn-primary btn-lg" id="btnRunImageAI" onclick="analyzeUploadedImage()">✨ Analyse All Photos + NPK</button>
+                            </div>
+                            <div id="scanAiResult" style="font-size:0.9rem;line-height:1.55;color:var(--clr-text-secondary);"></div>
                         </div>
                     </div>
 
@@ -319,6 +319,7 @@
     <script src="js/theme.js"></script>
     <script src="js/language.js"></script>
     <script src="js/firebase.js"></script>
+    <script src="js/cloudinary.js"></script>
     <script src="js/auth.js"></script>
     <script src="data/crops.js"></script>
     <script src="data/recommendation-rules.js"></script>
@@ -339,7 +340,7 @@
         let currentNPK = { nitrogen: 0, phosphorus: 0, potassium: 0 };
         let currentEnv = { temperature: null, humidity: null };
         let trendChart = null;
-        let uploadedPhoto = null;
+        let uploadedPhotos = [];
 
         Lang.onChange(() => {
             buildCropSelector();
@@ -353,41 +354,82 @@
         }
 
         async function handleSelectedImage(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            try {
-                uploadedPhoto = await AIService.compressImageFile(file, 640, 0.72);
-                document.getElementById("scanPreviewImg").src = uploadedPhoto.dataUrl;
-                document.getElementById("scanPreviewArea").style.display = "block";
-                document.getElementById("scanAiResult").innerHTML = "Photo ready. Click <strong>Analyse Photo + NPK</strong> to inspect quality & save to Firebase.";
-            } catch (err) {
-                showToast(err.message, "error");
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const maxImgs = window.CONFIG?.MAX_SCAN_IMAGES || 5;
+
+            for (const file of files) {
+                if (uploadedPhotos.length >= maxImgs) {
+                    showToast(`Maximum ${maxImgs} photos allowed per crop scan.`, "warning");
+                    break;
+                }
+                try {
+                    const compressed = await AIService.compressImageFile(file, 640, 0.72);
+                    uploadedPhotos.push(compressed);
+                } catch (err) {
+                    showToast(err.message, "error");
+                }
             }
+            event.target.value = "";
+            renderScanThumbnails();
+        }
+
+        function removeScanPhoto(idx) {
+            uploadedPhotos.splice(idx, 1);
+            renderScanThumbnails();
+        }
+
+        function clearScanPhotos() {
+            uploadedPhotos = [];
+            renderScanThumbnails();
+        }
+
+        function renderScanThumbnails() {
+            const area = document.getElementById("scanPreviewArea");
+            if (!uploadedPhotos.length) {
+                area.style.display = "none";
+                return;
+            }
+            area.style.display = "block";
+            document.getElementById("scanPhotoCount").textContent = `Selected Photos: ${uploadedPhotos.length} / 5`;
+            document.getElementById("scanThumbsRow").innerHTML = uploadedPhotos.map((p, i) => `
+              <div style="position:relative;width:96px;height:96px;">
+                <img src="${p.dataUrl}" alt="Photo ${i + 1}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--clr-border);" />
+                <button type="button" onclick="removeScanPhoto(${i})" title="Remove"
+                  style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--clr-low);color:#fff;font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;">✕</button>
+              </div>`).join("");
+            document.getElementById("scanAiResult").innerHTML = "Ready. Add up to 5 photos or click <strong>Analyse All Photos + NPK</strong>.";
         }
 
         async function analyzeUploadedImage() {
-            if (!uploadedPhoto) return;
+            if (!uploadedPhotos.length) return;
             const btn = document.getElementById("btnRunImageAI");
             const out = document.getElementById("scanAiResult");
             const kind = document.getElementById("scanSampleKind").value;
             const crop = getCropById(currentCropId);
             btn.disabled = true;
-            btn.textContent = "✨ Analysing…";
-            out.innerHTML = "<i>Running multimodal crop/sample analysis…</i>";
+            btn.textContent = "✨ Uploading & Analysing…";
+            out.innerHTML = `<i>Uploading ${uploadedPhotos.length} photo(s) to Cloudinary &amp; running AI analysis…</i>`;
 
             try {
+                const uploadedUrls = [];
+                for (const photo of uploadedPhotos) {
+                    const up = await CloudinaryService.uploadImage(photo.dataUrl, "crop_scans");
+                    uploadedUrls.push(up.url || photo.dataUrl);
+                }
+
                 const reply = await AIService.ask({
                     slurry: kind === "slurry" ? currentNPK : null,
                     soil: kind === "soil" ? currentNPK : null,
                     crop,
                     location: WeatherService.getSavedLocation().name,
                     weather: window._weatherData?.current || {},
-                    imageBase64: uploadedPhoto.base64,
-                    imageMimeType: uploadedPhoto.mimeType,
-                    question: `Analyze this ${kind} image for quality, health, and nutrient needs.`
+                    images: uploadedPhotos,
+                    question: `Analyze all ${uploadedPhotos.length} ${kind} photo(s) together for crop/sample quality, visible health, and nutrient advice.`
                 });
+
                 await History.saveCropScan({
-                    imageDataUrl: uploadedPhoto.dataUrl,
+                    imageUrls: uploadedUrls,
                     sampleType: kind,
                     cropId: currentCropId,
                     cropName: crop?.name || "",
@@ -395,13 +437,14 @@
                     npk: currentNPK,
                     aiSummary: reply
                 });
+
                 out.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
-                showToast("Scan analysed & saved to your Firebase account.", "success");
+                showToast(`${uploadedPhotos.length} photo(s) saved & analysed!`, "success");
             } catch (err) {
                 out.innerHTML = `<span style="color:var(--clr-low);">Error: ${err.message}</span>`;
             } finally {
                 btn.disabled = false;
-                btn.textContent = "✨ Analyse Photo + NPK";
+                btn.textContent = "✨ Analyse All Photos + NPK";
             }
         }
 

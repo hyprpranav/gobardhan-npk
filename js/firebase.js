@@ -100,6 +100,7 @@ const FirebaseDB = (() => {
       role: isPrimaryAdmin ? "admin" : "user",
       status: isPrimaryAdmin ? "approved" : "pending",
       active: isPrimaryAdmin ? true : false,
+      avatarUrl: data.avatarUrl || "",
       defaultCrop: window.CONFIG?.DEFAULT_CROP || "rice",
       language: data.language || window.CONFIG?.DEFAULT_LANGUAGE || "en",
       theme: data.theme || window.CONFIG?.DEFAULT_THEME || "light",
@@ -122,7 +123,7 @@ const FirebaseDB = (() => {
     if (!_available || !uid) return { success: false, reason: "Firebase unavailable" };
     try {
       const safe = { updatedAt: Date.now() };
-      const allowed = ["name", "phone", "location", "locationCoords", "defaultCrop", "language", "theme"];
+      const allowed = ["name", "phone", "location", "locationCoords", "defaultCrop", "language", "theme", "avatarUrl"];
       allowed.forEach((k) => {
         if (updates[k] !== undefined) safe[k] = updates[k];
       });
@@ -248,7 +249,8 @@ const FirebaseDB = (() => {
     try {
       const ref = _db.ref(`users/${uid}/cropScans`).push();
       const payload = {
-        imageDataUrl: scan.imageDataUrl || "",
+        imageUrls: Array.isArray(scan.imageUrls) ? scan.imageUrls.slice(0, 5) : (scan.imageDataUrl ? [scan.imageDataUrl] : []),
+        imageDataUrl: (Array.isArray(scan.imageUrls) && scan.imageUrls[0]) ? scan.imageUrls[0] : (scan.imageDataUrl || ""),
         sampleType: scan.sampleType || "crop",
         cropId: scan.cropId || "",
         cropName: scan.cropName || "",

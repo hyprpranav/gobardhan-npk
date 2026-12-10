@@ -93,6 +93,9 @@ function buildSidebar(activePage) {
   const session = Auth.getSession();
   const displayName = session.name || session.username || session.email || "User";
   const roleLabel = Auth.isAdmin() ? "Administrator" : "Farmer / User";
+  const avatarHtml = session.avatarUrl
+    ? `<img src="${session.avatarUrl}" alt="${displayName}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.45);flex-shrink:0;" />`
+    : `<div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">👤</div>`;
 
   return `
     <div class="sidebar-logo">
@@ -110,13 +113,13 @@ function buildSidebar(activePage) {
     </nav>
 
     <div class="sidebar-footer">
-      <div class="flex items-center gap-md" style="margin-bottom:10px;">
-        <div style="font-size:1.6rem;">👤</div>
+      <a href="profile.html" class="flex items-center gap-md" style="margin-bottom:10px;text-decoration:none;">
+        ${avatarHtml}
         <div style="min-width:0;">
           <div id="sidebarUserName" style="font-size:0.875rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${displayName}</div>
           <div id="sidebarUserRole" style="font-size:0.75rem;color:rgba(255,255,255,0.68);">${roleLabel}</div>
         </div>
-      </div>
+      </a>
       <button type="button" class="btn btn-ghost w-full"
          style="color:rgba(255,255,255,0.85);border-color:rgba(255,255,255,0.28);font-size:0.85rem;"
          data-action="logout" data-i18n="nav.logout">${Lang.t("nav.logout")}</button>
@@ -142,12 +145,17 @@ function buildBottomNav(activePage) {
 
 function buildTopbar(pageTitle) {
   const isDark = window.Theme?.getCurrent?.() === "dark";
+  const sess = window.Auth?.getSession?.() || {};
+  const topAvatar = sess.avatarUrl
+    ? `<img src="${sess.avatarUrl}" alt="Profile" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--clr-primary);" />`
+    : `<span style="font-size:1.1rem;">👤</span>`;
   return `
     <div class="topbar-left">
       <button class="hamburger" id="hamburger" aria-label="Open navigation">☰</button>
       <span class="topbar-page-title">${pageTitle}</span>
     </div>
     <div class="topbar-right">
+      <a href="profile.html" title="Profile" style="display:inline-flex;align-items:center;">${topAvatar}</a>
       <button type="button" id="topbarThemeBtn" class="btn btn-ghost btn-sm" onclick="Theme.toggle()" title="Toggle Dark/Light Mode" style="min-height:38px;">
         ${isDark ? "☀️" : "🌙"}
       </button>
@@ -164,8 +172,11 @@ function buildTopbar(pageTitle) {
 function refreshShellIdentity() {
   const sidebar = document.getElementById("sidebar");
   const bottomNav = document.getElementById("bottomNavInner");
+  const topbar = document.getElementById("topbar");
   const active = window.location.pathname.split("/").pop() || "dashboard.html";
+  const currentTitle = document.querySelector(".topbar-page-title")?.textContent || document.title.split("—")[0].trim();
   if (sidebar) sidebar.innerHTML = buildSidebar(active);
+  if (topbar) topbar.innerHTML = buildTopbar(currentTitle);
   if (bottomNav) bottomNav.innerHTML = buildBottomNav(active);
   const langSel = document.getElementById("topbarLang");
   if (langSel) langSel.value = Lang.getCurrent();

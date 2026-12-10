@@ -6,7 +6,7 @@
     "usernames": {
       ".read": true,
       "$username": {
-        ".write": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (!data.exists() && newData.child('uid').val() === auth.uid))"
+        ".write": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (!data.exists() && newData.child('uid').val() === auth.uid))"
       }
     },
 
@@ -16,37 +16,37 @@
     },
 
     "users": {
-      ".read": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+      ".read": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
       "$uid": {
         "profile": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
-          ".write": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.uid === $uid && ((!data.exists() && newData.hasChildren(['name', 'email', 'username']) && newData.child('email').val() === auth.token.email && newData.child('role').val() === 'user' && newData.child('status').val() === 'pending' && newData.child('active').val() === false) || (data.exists() && (!newData.child('email').exists() || newData.child('email').val() === data.child('email').val()) && (!newData.child('username').exists() || newData.child('username').val() === data.child('username').val()) && (!newData.child('role').exists() || newData.child('role').val() === data.child('role').val()) && (!newData.child('status').exists() || newData.child('status').val() === data.child('status').val()) && (!newData.child('active').exists() || newData.child('active').val() === data.child('active').val())))))"
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+          ".write": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.uid === $uid && ((!data.exists() && newData.hasChildren(['name', 'email', 'username']) && newData.child('email').val() === auth.token.email && newData.child('role').val() === 'user' && newData.child('status').val() === 'pending' && newData.child('active').val() === false) || (data.exists() && (!newData.child('email').exists() || newData.child('email').val() === data.child('email').val()) && (!newData.child('username').exists() || newData.child('username').val() === data.child('username').val()) && (!newData.child('role').exists() || newData.child('role').val() === data.child('role').val()) && (!newData.child('status').exists() || newData.child('status').val() === data.child('status').val()) && (!newData.child('active').exists() || newData.child('active').val() === data.child('active').val())))))"
         },
 
         "liveSensor": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
-          ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('activeHardwareSession/activeUid').val() === $uid))"
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+          ".write": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('activeHardwareSession/activeUid').val() === $uid))"
         },
 
         "sensorReadings": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
           "$readingId": {
-            ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('activeHardwareSession/activeUid').val() === $uid))",
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com' || (auth.token.firebase.sign_in_provider === 'anonymous' && root.child('activeHardwareSession/activeUid').val() === $uid))",
             ".validate": "newData.hasChildren(['nitrogen', 'phosphorus', 'potassium', 'mode', 'timestamp', 'source']) && newData.child('nitrogen').isNumber() && newData.child('nitrogen').val() >= 0 && newData.child('nitrogen').val() <= 9999 && newData.child('phosphorus').isNumber() && newData.child('phosphorus').val() >= 0 && newData.child('phosphorus').val() <= 9999 && newData.child('potassium').isNumber() && newData.child('potassium').val() >= 0 && newData.child('potassium').val() <= 9999 && (newData.child('mode').val() === 'soil' || newData.child('mode').val() === 'slurry') && (newData.child('source').val() === 'esp32' || newData.child('source').val() === 'manual')"
           }
         },
 
         "analysisHistory": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
           "$analysisId": {
-            ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
           }
         },
 
         "cropScans": {
-          ".read": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
           "$scanId": {
-            ".write": "auth != null && (auth.uid === $uid || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
           }
         }
       }
@@ -55,11 +55,11 @@
     "admin": {
       "settings": {
         ".read": "auth != null",
-        ".write": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
+        ".write": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
       },
       "activity": {
-        ".read": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
-        ".write": "auth != null && (auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
+        ".read": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')",
+        ".write": "auth != null && (auth.uid === '0g4uBPa6h9dVaRQLdU5KQd9VHoC3' || auth.token.admin === true || auth.token.email === 'sheikdavood@gmail.com')"
       }
     }
   }
