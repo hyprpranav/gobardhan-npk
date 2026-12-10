@@ -126,14 +126,14 @@ struct DHTReading {
 };
 
 enum class CloudState {
-  DISABLED = 0,
-  NO_WIFI,
-  AUTHENTICATING,
-  NO_USER,
-  READY,
-  SYNCING,
-  SYNCED,
-  ERROR
+  CLOUD_DISABLED = 0,
+  CLOUD_NO_WIFI,
+  CLOUD_AUTHENTICATING,
+  CLOUD_NO_USER,
+  CLOUD_READY,
+  CLOUD_SYNCING,
+  CLOUD_SYNCED,
+  CLOUD_ERROR
 };
 
 enum class ScreenState {
@@ -378,13 +378,13 @@ private:
 class FirebaseClient {
 public:
   void begin() {
-    if (!FIREBASE_ENABLED) { _state = CloudState::DISABLED; return; }
-    _state = (WiFi.status() == WL_CONNECTED) ? CloudState::AUTHENTICATING : CloudState::NO_WIFI;
+    if (!FIREBASE_ENABLED) { _state = CloudState::CLOUD_DISABLED; return; }
+    _state = (WiFi.status() == WL_CONNECTED) ? CloudState::CLOUD_AUTHENTICATING : CloudState::CLOUD_NO_WIFI;
   }
 
   void loop() {
     if (!FIREBASE_ENABLED) return;
-    if (WiFi.status() != WL_CONNECTED) { _state = CloudState::NO_WIFI; return; }
+    if (WiFi.status() != WL_CONNECTED) { _state = CloudState::CLOUD_NO_WIFI; return; }
     if (!ensureAuth()) return;
 
     uint32_t now = millis();
@@ -401,15 +401,15 @@ public:
 
   String getStateLabel() const {
     switch (_state) {
-      case CloudState::DISABLED:       return "OFF";
-      case CloudState::NO_WIFI:        return "WAIT";
-      case CloudState::AUTHENTICATING: return "AUTH";
-      case CloudState::NO_USER:        return "BIND";
-      case CloudState::READY:          return "READY";
-      case CloudState::SYNCING:        return "SYNC..";
-      case CloudState::SYNCED:         return "SYNCED";
-      case CloudState::ERROR:          return "ERR";
-      default:                         return "--";
+      case CloudState::CLOUD_DISABLED:       return "OFF";
+      case CloudState::CLOUD_NO_WIFI:        return "WAIT";
+      case CloudState::CLOUD_AUTHENTICATING: return "AUTH";
+      case CloudState::CLOUD_NO_USER:        return "BIND";
+      case CloudState::CLOUD_READY:          return "READY";
+      case CloudState::CLOUD_SYNCING:        return "SYNC..";
+      case CloudState::CLOUD_SYNCED:         return "SYNCED";
+      case CloudState::CLOUD_ERROR:          return "ERR";
+      default:                               return "--";
     }
   }
 
@@ -421,10 +421,10 @@ public:
                             uint64_t timestampMs) {
     if (!ensureAuth()) return false;
     if (_activeUid.length() == 0) {
-      _state = CloudState::NO_USER;
+      _state = CloudState::CLOUD_NO_USER;
       return false;
     }
-    _state = CloudState::SYNCING;
+    _state = CloudState::CLOUD_SYNCING;
 
     String url = String(FIREBASE_DB_URL) + "/users/" + _activeUid + "/liveSensor.json?auth=" + _idToken;
     String payload = "{";
@@ -448,10 +448,10 @@ public:
     int code = 0;
     bool ok = httpRequest("PATCH", url, payload, resp, code);
     if (ok) {
-      _state = CloudState::SYNCED;
+      _state = CloudState::CLOUD_SYNCED;
     } else {
       if (code == 401) _authenticated = false;
-      _state = CloudState::ERROR;
+      _state = CloudState::CLOUD_ERROR;
     }
     return ok;
   }
@@ -461,7 +461,7 @@ public:
                      const String& mode,
                      uint64_t timestampMs) {
     if (!ensureAuth() || !npk.connected || _activeUid.length() == 0) return false;
-    _state = CloudState::SYNCING;
+    _state = CloudState::CLOUD_SYNCING;
 
     String url = String(FIREBASE_DB_URL) + "/users/" + _activeUid + "/sensorReadings.json?auth=" + _idToken;
     String payload = "{";
@@ -479,16 +479,16 @@ public:
     int code = 0;
     bool ok = httpRequest("POST", url, payload, resp, code);
     if (ok) {
-      _state = CloudState::SYNCED;
+      _state = CloudState::CLOUD_SYNCED;
     } else {
       if (code == 401) _authenticated = false;
-      _state = CloudState::ERROR;
+      _state = CloudState::CLOUD_ERROR;
     }
     return ok;
   }
 
 private:
-  CloudState _state           = CloudState::DISABLED;
+  CloudState _state           = CloudState::CLOUD_DISABLED;
   bool       _authenticated   = false;
   String     _idToken;
   String     _refreshToken;
@@ -534,7 +534,7 @@ private:
   }
 
   bool signInAnonymously() {
-    _state = CloudState::AUTHENTICATING;
+    _state = CloudState::CLOUD_AUTHENTICATING;
     String url = String("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=") + FIREBASE_API_KEY;
     String body = "{\"returnSecureToken\":true}";
 
@@ -542,7 +542,7 @@ private:
     int code = 0;
     if (!httpRequest("POST", url, body, resp, code)) {
       _authenticated = false;
-      _state = CloudState::ERROR;
+      _state = CloudState::CLOUD_ERROR;
       return false;
     }
 
@@ -552,7 +552,7 @@ private:
 
     if (token.length() == 0) {
       _authenticated = false;
-      _state = CloudState::ERROR;
+      _state = CloudState::CLOUD_ERROR;
       return false;
     }
 
@@ -562,7 +562,7 @@ private:
     if (expSec < 120) expSec = 3600;
     _tokenExpiryMs = millis() + (expSec - 90) * 1000UL;
     _authenticated = true;
-    _state         = CloudState::READY;
+    _state         = CloudState::CLOUD_READY;
     return true;
   }
 
@@ -618,7 +618,7 @@ private:
     if (resp == "null" || resp.length() < 5) {
       _activeUid = "";
       _activeUserName = "";
-      _state = CloudState::NO_USER;
+      _state = CloudState::CLOUD_NO_USER;
       return;
     }
     String uid = extractJsonString(resp, "activeUid");
@@ -626,13 +626,13 @@ private:
     if (uid.length() > 0) {
       _activeUid = uid;
       _activeUserName = uname;
-      if (_state == CloudState::NO_USER || _state == CloudState::AUTHENTICATING) {
-        _state = CloudState::READY;
+      if (_state == CloudState::CLOUD_NO_USER || _state == CloudState::CLOUD_AUTHENTICATING) {
+        _state = CloudState::CLOUD_READY;
       }
     } else {
       _activeUid = "";
       _activeUserName = "";
-      _state = CloudState::NO_USER;
+      _state = CloudState::CLOUD_NO_USER;
     }
   }
 };
@@ -683,7 +683,6 @@ public:
       cfg.readable         = true;
       cfg.invert           = false;
       cfg.rgb_order        = false;
-      cfg.dma_channel      = 1;
       _panel_instance.config(cfg);
     }
     {
@@ -1033,8 +1032,8 @@ private:
 
     drawPill(8,   "NPK",   npkConnected ? "OK" : "ERR",  npkConnected ? CLR_EMERALD : CLR_RED);
     drawPill(84,  "WI-FI", wifiConnected ? "ON" : "OFF", wifiConnected ? CLR_EMERALD : CLR_AMBER);
-    uint32_t cloudClr = (cloudState == CloudState::SYNCED || cloudState == CloudState::READY) ? CLR_EMERALD
-                        : (cloudState == CloudState::ERROR ? CLR_RED : CLR_AMBER);
+    uint32_t cloudClr = (cloudState == CloudState::CLOUD_SYNCED || cloudState == CloudState::CLOUD_READY) ? CLR_EMERALD
+                        : (cloudState == CloudState::CLOUD_ERROR ? CLR_RED : CLR_AMBER);
     drawPill(160, "CLOUD", cloudLabel, cloudClr);
   }
 };
