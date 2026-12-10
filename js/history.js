@@ -1,121 +1,144 @@
 /**
- * GoBARDHAN NPK — History Module
- * Handles local + Firebase reading storage and retrieval.
+ * GoBARDHAN — 100% Firebase-Backed History & Scans Module (Zero localStorage)
+ * All sensor readings, analyses, and camera/gallery scans live under users/{uid}/.
  */
 
 const History = (() => {
+  let _memReadings = [];
+  let _memAnalyses = [];
+  let _memScans = [];
 
-    const LS_KEY = "gobardhan_history";
-    const MAX = () => window.CONFIG?.MAX_LOCAL_HISTORY || 200;
+  function _uid() {
+    return window.Auth?.getSession?.()?.uid || null;
+  }
 
-    function _loadLocal() {
-        try {
-            return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
-        } catch { return []; }
+  async function addReading(reading) {
+    const uid = _uid();
+    if (!uid) throw new Error("Sign in required to save readings.");
+
+    const res = await window.FirebaseDB.saveReading(uid, reading);
+    if (!res.success) throw new Error(res.reason || "Failed to save reading to Firebase.");
+
+    const entry = { id: res.id, ...res.data };
+    _memReadings.unshift(entry);
+    return entry;
+  }
+
+  async function getAll(filters = {}) {
+    const uid = _uid();
+    if (!uid) return [];
+
+    let data = await window.FirebaseDB.loadReadings(uid, window.CONFIG?.MAX_HISTORY_RECORDS || 300);
+    _memReadings = data;
+
+    if (filters.mode) data = data.filter((r) => (r.mode || "slurry") === filters.mode);
+    if (filters.crop) data = data.filter((r) => r.crop === filters.crop);
+    if (filters.source) {
+      data = data.filter((r) => {
+        const s = r.source === "sensor" ? "esp32" : r.source;
+        const t = filters.source === "sensor" ? "esp32" : filters.source;
+        return s === t;
+      });
     }
+    if (filters.dateFrom) data = data.filter((r) => r.timestamp >= filters.dateFrom);
+    if (filters.dateTo) data = data.filter((r) => r.timestamp <= filters.dateTo);
+    return data;
+  }
 
-    function _saveLocal(arr) {
-        try {
-            localStorage.setItem(LS_KEY, JSON.stringify(arr));
-        } catch (e) {
-            console.warn("History: localStorage full or unavailable", e);
-        }
-    }
+  async function getLatestByMode(mode) {
+    const list = await getAll({ mode });
+    return list[0] || null;
+  }
 
-    async function addReading(reading) {
-        const entry = {
-            id: `R-${Date.now()}`,
-            timestamp: reading.timestamp || Date.now(),
-            nitrogen: Number(reading.nitrogen) || 0,
-            phosphorus: Number(reading.phosphorus) || 0,
-            potassium: Number(reading.potassium) || 0,
-            crop: reading.crop || "",
-            soilType: reading.soilType || "",
-            growthStage: reading.growthStage || "",
-            source: reading.source || "manual",  // "sensor" | "manual"
-            status: reading.status || ""
-        };
+  async function deleteReading(id) {
+    const uid = _uid();
+    if (!uid || !id) return false;
+    const ok = await window.FirebaseDB.deleteReading(uid, id);
+    if (ok) _memReadings = _memReadings.filter((r) => r.id !== id);
+    return ok;
+  }
 
-        // Local
-        const all = _loadLocal();
-        all.unshift(entry);
-        if (all.length > MAX()) all.splice(MAX());
-        _saveLocal(all);
+  async function saveAnalysis(analysis) {
+    const uid = _uid();
+    if (!uid) throw new Error("Sign in required.");
+    const res = await window.FirebaseDB.saveAnalysis(uid, analysis);
+    if (!res.success) throw new Error(res.reason || "Failed to save analysis.");
+    const rec = { id: res.id, ...res.data };
+    _memAnalyses.unshift(rec);
+    return rec;
+  }
 
-        // Firebase (if available)
-        if (window.FirebaseDB?.isAvailable()) {
-            const result = await window.FirebaseDB.saveReading(entry);
-            if (!result.success) console.warn("History: Firebase save failed", result.reason);
-        }
+  async function getAnalyses(limit = 50) {
+    const uid = _uid();
+    if (!uid) return [];
+    _memAnalyses = await window.FirebaseDB.loadAnalyses(uid, limit);
+    return _memAnalyses;
+  }
 
-        return entry;
-    }
+  async function saveCropScan(scan) {
+    const uid = _uid();
+    if (!uid) throw new Error("Sign in required.");
+    const res = await window.FirebaseDB.saveCropScan(uid, scan);
+    if (!res.success) throw new Error(res.reason || "Failed to save scan.");
+    const rec = { id: res.id, ...res.data };
+    _memScans.unshift(rec);
+    return rec;
+  }
 
-    async function getAll(filters = {}) {
-        let data = _loadLocal();
+  async function getCropScans(limit = 20) {
+    const uid = _uid();
+    if (!uid) return [];
+    _memScans = await window.FirebaseDB.loadCropScans(uid, limit);
+    return _memScans;
+  }
 
-        // Firebase sync if available
-        if (window.FirebaseDB?.isAvailable()) {
-            const fbResult = await window.FirebaseDB.loadHistory();
-            if (fbResult.success && fbResult.data.length) {
-                // Merge — deduplicate by id
-                const fbIds = new Set(fbResult.data.map(r => r.id));
-                const merged = [...fbResult.data, ...data.filter(r => !fbIds.has(r.id))];
-                data = merged.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            }
-        }
+  function exportCSV(data) {
+    const headers = [
+      "Date", "Time", "Sample Type", "N (mg/kg)", "P (mg/kg)", "K (mg/kg)",
+      "Temperature (C)", "Humidity (%)", "Crop", "Source"
+    ];
+    const rows = data.map((r) => {
+      const d = new Date(r.timestamp);
+      return [
+        d.toLocaleDateString("en-IN"),
+        d.toLocaleTimeString("en-IN"),
+        (r.mode || "slurry").toUpperCase(),
+        r.nitrogen,
+        r.phosphorus,
+        r.potassium,
+        r.temperature !== null && r.temperature !== undefined ? r.temperature : "",
+        r.humidity !== null && r.humidity !== undefined ? r.humidity : "",
+        r.crop || "",
+        r.source || "manual"
+      ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
+    });
 
-        // Apply filters
-        if (filters.crop) data = data.filter(r => r.crop === filters.crop);
-        if (filters.source) data = data.filter(r => r.source === filters.source);
-        if (filters.dateFrom) data = data.filter(r => r.timestamp >= filters.dateFrom);
-        if (filters.dateTo) data = data.filter(r => r.timestamp <= filters.dateTo);
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = window.CONFIG?.HISTORY_EXPORT_FILENAME || "gobardhan-npk-history.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
-        return data;
-    }
+  function count() {
+    return _memReadings.length;
+  }
 
-    function deleteReading(id) {
-        const all = _loadLocal().filter(r => r.id !== id);
-        _saveLocal(all);
-    }
-
-    function clearAll() {
-        _saveLocal([]);
-    }
-
-    function exportCSV(data) {
-        const headers = ["Date", "Time", "N (mg/kg)", "P (mg/kg)", "K (mg/kg)", "Crop", "Soil", "Growth Stage", "Method", "Status"];
-        const rows = data.map(r => {
-            const d = new Date(r.timestamp);
-            return [
-                d.toLocaleDateString("en-IN"),
-                d.toLocaleTimeString("en-IN"),
-                r.nitrogen,
-                r.phosphorus,
-                r.potassium,
-                r.crop || "",
-                r.soilType || "",
-                r.growthStage || "",
-                r.source || "",
-                r.status || ""
-            ].join(",");
-        });
-
-        const csv = [headers.join(","), ...rows].join("\n");
-        const blob = new Blob([csv], { type: "text/csv" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = window.CONFIG?.HISTORY_EXPORT_FILENAME || "gobardhan-npk-history.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    function count() {
-        return _loadLocal().length;
-    }
-
-    return { addReading, getAll, deleteReading, clearAll, exportCSV, count };
+  return {
+    addReading,
+    getAll,
+    getLatestByMode,
+    deleteReading,
+    saveAnalysis,
+    getAnalyses,
+    saveCropScan,
+    getCropScans,
+    exportCSV,
+    count
+  };
 })();
 
 window.History = History;

@@ -1,35 +1,17 @@
-# GoBARDHAN NPK — ESP32 Hardware Folder
+# GoBARDHAN — ESP32 Hardware Folder
 
-This folder contains all firmware and configuration for the **ESP32 + NPK Sensor** hardware component of the GoBARDHAN NPK Slurry Intelligence Platform.
+> **Active Firmware:** [`ESP/GoBARDHAN_ESP32/`](./GoBARDHAN_ESP32/GoBARDHAN_ESP32.ino) (v2.0.0 — 2.4" SPI TFT Touch + DHT11 + RS485 NPK + Firebase RTDB)
+
+The legacy OLED + USB Serial sketch in [`ESP/ESP32/`](./ESP32/gobardhan_npk_esp32.ino) is retained only for reference and is superseded by `GoBARDHAN_ESP32`.
 
 ## Structure
 
-```
+```text
 ESP/
-└── ESP32/
-    ├── gobardhan_npk_esp32.ino   ← Main Arduino sketch
-    ├── config.h                   ← ALL configuration (Wi-Fi, pins, timing)
-    └── README.md                  ← Detailed wiring, setup, and API documentation
+├── README.md
+└── GoBARDHAN_ESP32/
+    ├── GoBARDHAN_ESP32.ino   ← Single-file all-in-one ESP32 sketch
+    └── README.md
 ```
 
-## Quick Start
-
-1. Open `config.h` and set your Wi-Fi credentials and verify GPIO pin assignments.
-2. Open `gobardhan_npk_esp32.ino` in Arduino IDE.
-3. Select **Tools → Board → ESP32 Dev Module**.
-4. Install required libraries (`Adafruit SSD1306`, `Adafruit GFX`).
-5. Upload to your ESP32.
-6. Open the web dashboard and set the ESP32 IP in **Settings**.
-
-## Data Flow
-
-```
-NPK Sensor (12V RS485)
-  → TTL-to-RS485 Converter
-    → ESP32 UART1 (GPIO 4,5,16,17)
-      → Modbus RTU Read
-        → JSON API (/api/npk, /api/status)
-          → Frontend JavaScript (Analysis & Recommendations)
-```
-
-See `ESP32/README.md` for complete documentation.
+See [`ESP/GoBARDHAN_ESP32/README.md`](./GoBARDHAN_ESP32/README.md) for wiring, GPIO mapping, required Arduino libraries, and setup instructions.

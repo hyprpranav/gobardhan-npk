@@ -1,66 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="GoBARDHAN NPK Dashboard — Live nitrogen, phosphorus and potassium readings from biogas slurry with crop analysis and smart recommendations." />
-    <title>Dashboard — GoBARDHAN NPK</title>
+    <meta name="description" content="GoBARDHAN Dashboard — Camera/Gallery AI Crop Scanner, Live NPK & DHT11, Weather, and Soil/Slurry Insights." />
+    <title>Dashboard — GoBARDHAN</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/dashboard.css" />
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/mobile.css" />
 
-    <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
 </head>
 
 <body>
-
     <div class="app-shell">
-
-        <!-- Sidebar Overlay (mobile) -->
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Sidebar Navigation"></aside>
 
-        <!-- Sidebar -->
-        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Sidebar Navigation">
-            <!-- Populated by JS -->
-        </aside>
-
-        <!-- Main -->
         <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+            <header class="topbar" id="topbar" role="banner"></header>
 
-            <!-- Topbar -->
-            <header class="topbar" id="topbar" role="banner">
-                <!-- Populated by JS -->
-            </header>
-
-            <!-- Content -->
             <main class="main-content" id="mainContent">
                 <div class="page-content">
 
-                    <!-- Page Header -->
-                    <div class="page-header" style="margin-bottom:var(--space-lg);">
-                        <h1
-                            style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--clr-text);">
-                            🌿 <span data-i18n="dashboard.title">Dashboard</span>
-                        </h1>
-                        <p style="color:var(--clr-text-secondary);margin-top:4px;" data-i18n="app.subtitle">Smart Slurry
-                            Nutrient Intelligence</p>
+                    <div class="page-header" style="margin-bottom:var(--space-md);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:var(--space-sm);">
+                        <div>
+                            <h1 style="font-family:var(--font-display);font-size:1.65rem;font-weight:800;color:var(--clr-text);">
+                                🌿 <span data-i18n="dashboard.title">Dashboard</span>
+                            </h1>
+                            <p style="color:var(--clr-text-secondary);margin-top:4px;" data-i18n="app.subtitle">
+                                Smart Slurry &amp; Soil Nutrient Intelligence
+                            </p>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <a href="sensors.html" class="btn btn-primary" style="min-height:48px;">📸 <span data-i18n="dashboard.captureBtn">Capture Reading</span></a>
+                            <a href="calculate.html" class="btn btn-secondary" style="min-height:48px;">🧮 <span data-i18n="dashboard.calcBtn">Calculate &amp; Compare</span></a>
+                        </div>
                     </div>
 
-                    <!-- Mode Toggle -->
+                    <!-- Camera / Gallery Crop & Sample Scanner (Always Accessible at Top) -->
+                    <div class="card" style="margin-bottom:var(--space-lg);border:1.5px solid var(--clr-primary);">
+                        <div class="section-header" style="margin-bottom:10px;">
+                            <h2><span class="icon">📷</span> <span data-i18n="dashboard.cameraTitle">Crop &amp; Sample AI Scanner</span></h2>
+                            <span class="badge badge-primary" id="kitSessionBadge">Hardware Kit</span>
+                        </div>
+                        <p style="font-size:0.86rem;color:var(--clr-text-secondary);margin-bottom:var(--space-md);">
+                            Capture a crop, leaf, soil, or slurry photo directly with your mobile camera or upload from gallery.
+                        </p>
+
+                        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleSelectedImage(event)" />
+                        <input type="file" id="galleryInput" accept="image/*" style="display:none;" onchange="handleSelectedImage(event)" />
+
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+                            <button type="button" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('cameraInput').click()">
+                                📷 <span data-i18n="dashboard.openCamera">Open Camera</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('galleryInput').click()">
+                                🖼️ <span data-i18n="dashboard.uploadGallery">Upload from Gallery</span>
+                            </button>
+                            <button type="button" class="btn btn-accent btn-lg" style="min-height:54px;font-size:0.95rem;" id="bindKitBtn" onclick="linkHardwareKit()">
+                                📡 <span data-i18n="dashboard.bindKit">Connect Kit to My Account</span>
+                            </button>
+                        </div>
+
+                        <!-- Preview & AI Result Area -->
+                        <div id="scanPreviewArea" style="display:none;margin-top:var(--space-md);padding:var(--space-md);background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
+                            <div style="display:flex;gap:var(--space-md);flex-wrap:wrap;align-items:flex-start;">
+                                <img id="scanPreviewImg" alt="Crop or Sample Preview" style="width:140px;height:140px;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--clr-border);" />
+                                <div style="flex:1;min-width:220px;">
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                                        <select id="scanSampleKind" class="form-control" style="flex:1;min-width:130px;">
+                                            <option value="crop">🌾 Crop / Leaf Quality</option>
+                                            <option value="soil">🌱 Soil Sample</option>
+                                            <option value="slurry">🧪 Biogas Slurry</option>
+                                        </select>
+                                        <button type="button" class="btn btn-primary" id="btnRunImageAI" onclick="analyzeUploadedImage()">✨ Analyse Photo + NPK</button>
+                                    </div>
+                                    <div id="scanAiResult" style="font-size:0.88rem;line-height:1.55;color:var(--clr-text-secondary);"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Mode & Hardware Link Bar -->
                     <div class="mode-toggle-bar">
                         <div>
                             <div style="font-weight:600;color:var(--clr-text);font-size:0.95rem;">📡 Input Mode</div>
-                            <div style="font-size:0.8rem;color:var(--clr-text-muted);" id="modeSubtitle">Reading from
-                                ESP32 sensor automatically</div>
+                            <div style="font-size:0.8rem;color:var(--clr-text-muted);" id="modeSubtitle">
+                                User-scoped live Firebase telemetry
+                            </div>
                         </div>
                         <div class="toggle-group" role="group" aria-label="Input mode">
                             <button class="toggle-btn active" id="btnAutoMode" onclick="setMode('auto')">
@@ -72,7 +110,7 @@
                         </div>
                     </div>
 
-                    <!-- Connection Status -->
+                    <!-- Connection & Sync Status -->
                     <div class="connection-card" id="connectionCard">
                         <div class="connection-item">
                             <span class="status-dot" id="esp32Dot"></span>
@@ -88,30 +126,42 @@
                         <div class="connection-divider"></div>
                         <div class="connection-item">
                             <span class="status-dot" id="sensorDot"></span>
-                            <span class="label" data-i18n="conn.sensor">Sensor</span>
+                            <span class="label" data-i18n="conn.sensor">NPK Probe</span>
                             <span class="value" id="sensorStatus">—</span>
                         </div>
                         <div class="connection-divider"></div>
                         <div class="connection-item">
-                            <span class="label" data-i18n="conn.ip">IP / Port</span>
-                            <span class="value" id="ipStatus">—</span>
+                            <span class="status-dot online" id="cloudDot"></span>
+                            <span class="label">Firebase</span>
+                            <span class="value" id="cloudStatusText">User Scoped</span>
                         </div>
                         <div class="connection-divider"></div>
                         <div class="connection-item">
-                            <span class="label" data-i18n="dashboard.lastUpdate">Last Update</span>
+                            <span class="label" data-i18n="dashboard.lastUpdate">Last Sync</span>
                             <span class="value" id="lastUpdate">—</span>
                         </div>
-                        <div class="connection-divider"></div>
-                        <div class="connection-item" style="padding: 0 var(--space-sm);">
-                            <button class="btn btn-primary btn-sm"
-                                onclick="if(window.Sensor.connectSerial) window.Sensor.connectSerial();">🔌 Connect
-                                USB</button>
+                    </div>
+
+                    <!-- Live DHT11 Ambient Strip -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--space-md);margin-bottom:var(--space-lg);">
+                        <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-md) var(--space-lg);">
+                            <div>
+                                <div style="font-size:0.78rem;font-weight:700;color:var(--clr-text-muted);text-transform:uppercase;">🌡️ Temperature (DHT11)</div>
+                                <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--clr-accent-dark);" id="dashTemp">— °C</div>
+                            </div>
+                            <span class="badge badge-nodata" id="dhtStatusBadge">Waiting</span>
+                        </div>
+                        <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:var(--space-md) var(--space-lg);">
+                            <div>
+                                <div style="font-size:0.78rem;font-weight:700;color:var(--clr-text-muted);text-transform:uppercase;">💧 Humidity (DHT11)</div>
+                                <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--clr-nitrogen);" id="dashHum">— %</div>
+                            </div>
+                            <span class="chip" id="deviceModeChip">Mode: Slurry</span>
                         </div>
                     </div>
 
                     <!-- NPK Cards -->
                     <div class="npk-grid" id="npkGrid">
-                        <!-- Nitrogen -->
                         <div class="npk-card nitrogen">
                             <div class="npk-card-symbol">N</div>
                             <div class="npk-card-name" data-i18n="dashboard.nitrogen">Nitrogen</div>
@@ -121,7 +171,6 @@
                             <div class="npk-card-bg-letter">N</div>
                         </div>
 
-                        <!-- Phosphorus -->
                         <div class="npk-card phosphorus">
                             <div class="npk-card-symbol">P</div>
                             <div class="npk-card-name" data-i18n="dashboard.phosphorus">Phosphorus</div>
@@ -131,7 +180,6 @@
                             <div class="npk-card-bg-letter">P</div>
                         </div>
 
-                        <!-- Potassium -->
                         <div class="npk-card potassium">
                             <div class="npk-card-symbol">K</div>
                             <div class="npk-card-name" data-i18n="dashboard.potassium">Potassium</div>
@@ -142,639 +190,531 @@
                         </div>
                     </div>
 
-                    <!-- Manual Entry Panel (hidden by default) -->
+                    <!-- Manual Entry Panel -->
                     <div class="card" id="manualPanel" style="display:none; margin-bottom:var(--space-lg);">
                         <div class="section-header">
                             <h2><span class="icon">✏️</span> <span data-i18n="manual.title">Manual NPK Entry</span></h2>
                         </div>
-                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-md);margin-bottom:var(--space-md);"
-                            id="manualInputGrid">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-md);margin-bottom:var(--space-md);" id="manualInputGrid">
                             <div class="form-group">
-                                <label class="form-label" for="manualN" data-i18n="manual.nitrogen">Nitrogen (N)
-                                    mg/kg</label>
-                                <input type="number" id="manualN" class="form-control" placeholder="0" min="0"
-                                    max="9999" />
+                                <label class="form-label" for="manualN" data-i18n="manual.nitrogen">Nitrogen (N) mg/kg</label>
+                                <input type="number" id="manualN" class="form-control" placeholder="0" min="0" max="9999" />
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="manualP" data-i18n="manual.phosphorus">Phosphorus (P)
-                                    mg/kg</label>
-                                <input type="number" id="manualP" class="form-control" placeholder="0" min="0"
-                                    max="9999" />
+                                <label class="form-label" for="manualP" data-i18n="manual.phosphorus">Phosphorus (P) mg/kg</label>
+                                <input type="number" id="manualP" class="form-control" placeholder="0" min="0" max="9999" />
                             </div>
                             <div class="form-group">
-                                <label class="form-label" for="manualK" data-i18n="manual.potassium">Potassium (K)
-                                    mg/kg</label>
-                                <input type="number" id="manualK" class="form-control" placeholder="0" min="0"
-                                    max="9999" />
+                                <label class="form-label" for="manualK" data-i18n="manual.potassium">Potassium (K) mg/kg</label>
+                                <input type="number" id="manualK" class="form-control" placeholder="0" min="0" max="9999" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="manualSampleType">Sample Type</label>
+                                <select id="manualSampleType" class="form-control">
+                                    <option value="slurry">🧪 Slurry</option>
+                                    <option value="soil">🌱 Soil</option>
+                                </select>
                             </div>
                         </div>
-                        <div id="manualError" class="alert alert-error"
-                            style="display:none;margin-bottom:var(--space-md);"></div>
+                        <div id="manualError" class="alert alert-error" style="display:none;margin-bottom:var(--space-md);"></div>
                         <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
-                            <button class="btn btn-primary" onclick="submitManual()" id="btnAnalyse"
-                                data-i18n="manual.analyse">Analyse NPK</button>
-                            <button class="btn btn-ghost" onclick="clearManual()"
-                                data-i18n="manual.clear">Clear</button>
+                            <button class="btn btn-primary" onclick="submitManual()" id="btnAnalyse" data-i18n="manual.analyse">Analyse NPK</button>
+                            <button class="btn btn-ghost" onclick="clearManual()" data-i18n="manual.clear">Clear</button>
                         </div>
                     </div>
 
                     <!-- Dashboard Grid -->
                     <div class="dashboard-grid">
 
-                        <!-- Nutrient Bars -->
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🌦️</span> Location &amp; Weather</h2>
+                                <button class="btn btn-ghost btn-sm" onclick="detectGpsLocation()">📍 GPS</button>
+                            </div>
+                            <div style="margin-bottom:var(--space-md);">
+                                <select id="weatherLocationSelect" class="form-control" onchange="onPresetLocationChange(this.value)"></select>
+                            </div>
+                            <div id="weatherBox"><p style="font-size:0.85rem;color:var(--clr-text-muted);">Loading weather…</p></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🧮</span> Recent Analysis</h2>
+                                <a href="calculate.html" class="btn btn-ghost btn-sm">Open →</a>
+                            </div>
+                            <div id="recentAnalysisBox">
+                                <div class="empty-state" style="padding:var(--space-md);">
+                                    <p style="font-size:0.85rem;">No saved analysis yet.</p>
+                                    <a href="calculate.html" class="btn btn-primary btn-sm">Start Calculate</a>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="card">
                             <div class="section-header">
                                 <h2><span class="icon">📊</span> Nutrient Levels</h2>
                             </div>
-                            <div class="nutrient-bar-wrap" id="nutrientBarsContainer">
-                                <!-- built by JS -->
-                            </div>
+                            <div class="nutrient-bar-wrap" id="nutrientBarsContainer"></div>
                         </div>
 
-                        <!-- Crop Selector + Analysis -->
                         <div class="card">
                             <div class="section-header">
-                                <h2><span class="icon">🌾</span> Crop Analysis</h2>
+                                <h2><span class="icon">🌾</span> Tamil Nadu Crops</h2>
                             </div>
-                            <p style="font-size:0.85rem;color:var(--clr-text-muted);margin-bottom:var(--space-md);"
-                                data-i18n="dashboard.selectCrop">
-                                Select crop for analysis
+                            <p style="font-size:0.85rem;color:var(--clr-text-muted);margin-bottom:var(--space-md);" data-i18n="dashboard.selectCrop">
+                                Select crop for reference check
                             </p>
-                            <div class="crop-selector" id="cropSelector">
-                                <!-- built by JS -->
-                            </div>
-                            <div style="margin-top:var(--space-md);" id="cropAnalysisResult">
-                                <!-- analysis result injected here -->
-                            </div>
+                            <div class="crop-selector" id="cropSelector"></div>
+                            <div style="margin-top:var(--space-md);" id="cropAnalysisResult"></div>
                         </div>
 
-                        <!-- NPK Trend Chart (full width) -->
                         <div class="card full-width">
                             <div class="section-header">
-                                <h2><span class="icon">📈</span> NPK Trend</h2>
-                                <button class="btn btn-ghost btn-sm" onclick="refreshChart()">↻ Refresh</button>
+                                <h2><span class="icon">📈</span> Recent NPK Trend</h2>
+                                <div style="display:flex;gap:8px;">
+                                    <a href="analytics.html" class="btn btn-ghost btn-sm">Full Analytics →</a>
+                                    <button class="btn btn-ghost btn-sm" onclick="refreshChart()">↻ Refresh</button>
+                                </div>
                             </div>
-                            <div class="chart-container">
-                                <canvas id="npkTrendChart"></canvas>
-                            </div>
+                            <div class="chart-container"><canvas id="npkTrendChart"></canvas></div>
                         </div>
 
-                        <!-- Quick Actions -->
                         <div class="card">
                             <div class="section-header">
                                 <h2><span class="icon">⚡</span> Quick Actions</h2>
                             </div>
-                            <div class="quick-actions" style="margin-bottom:var(--space-md);">
-                                <button class="btn btn-primary" onclick="saveCurrentReading()">💾 Save</button>
-                                <a href="recommendations.html" class="btn btn-secondary">🌱 Recommendations</a>
+                            <div class="quick-actions">
+                                <a href="sensors.html" class="btn btn-primary">📸 Capture</a>
+                                <a href="calculate.html" class="btn btn-secondary">🧮 Calculate</a>
+                                <a href="analytics.html" class="btn btn-ghost">📈 Analytics</a>
                                 <a href="history.html" class="btn btn-ghost">📜 History</a>
-                                <button class="btn btn-ghost" onclick="loadDemoData()">🧪 Demo</button>
-                            </div>
-
-                            <div class="section-header" style="margin-top:var(--space-md);">
-                                <h3 style="font-size:1rem;"><span class="icon">🔍</span> Quick Analysis</h3>
-                            </div>
-                            <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
-                                <a href="soil-analysis.html" class="btn btn-primary btn-sm">🌱 Analyse Soil</a>
-                                <a href="slurry-analysis.html" class="btn btn-primary btn-sm">🧪 Analyse Slurry</a>
-                                <a href="compare.html" class="btn btn-primary btn-sm">⚖️ Compare</a>
                             </div>
                         </div>
 
-                        <!-- AI Insights -->
-                        <div class="card full-width">
+                        <div class="card">
                             <div class="section-header">
-                                <h2><span class="icon">🤖</span> AI Crop Analysis (Gemini)</h2>
-                                <button class="btn btn-primary btn-sm" onclick="askAiForSuggestion()" id="btnAskAi">✨
-                                    Generate Insight</button>
+                                <h2><span class="icon">🤖</span> AI Insights (Gemini)</h2>
+                                <button class="btn btn-primary btn-sm" onclick="askAiForSuggestion()" id="btnAskAi">✨ Generate Insight</button>
                             </div>
-                            <div id="aiResultBox"
-                                style="margin-top:var(--space-md); padding:var(--space-md); border-radius:var(--radius-md); background:var(--clr-surface-alt); border: 1px solid var(--clr-border-light); font-size: 0.95rem; line-height: 1.5; color: var(--clr-text-secondary); display: none;">
-                                <!-- AI result will be placed here -->
-                            </div>
+                            <div id="aiResultBox" style="margin-top:var(--space-md); padding:var(--space-md); border-radius:var(--radius-md); background:var(--clr-bg-alt); border: 1px solid var(--clr-border-light); font-size: 0.9rem; line-height: 1.55; color: var(--clr-text-secondary); display: none;"></div>
                         </div>
 
-                    </div><!-- /dashboard-grid -->
-
-                    <!-- Disclaimer -->
-                    <div class="alert alert-info" style="margin-top:var(--space-lg);">
-                        ℹ️ <span data-i18n="rec.disclaimer">Recommendation is based on available NPK readings and
-                            reference crop nutrient requirements. Soil-test-based recommendations should be preferred
-                            before field application.</span>
                     </div>
 
-                </div><!-- /page-content -->
-            </main>
+                    <div class="alert alert-info" style="margin-top:var(--space-lg);">
+                        ℹ️ <span data-i18n="rec.disclaimer">Indicative reference comparison only. Always verify with a certified soil laboratory before field application.</span>
+                    </div>
 
+                </div>
+            </main>
         </div>
     </div>
 
-    <!-- Bottom Navigation -->
     <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
         <div class="bottom-nav-inner" id="bottomNavInner"></div>
     </nav>
-
-    <!-- Toast -->
     <div id="toast-container" role="region" aria-live="polite"></div>
 
-    <!-- Scripts -->
     <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/language.js"></script>
+    <script src="js/firebase.js"></script>
     <script src="js/auth.js"></script>
     <script src="data/crops.js"></script>
     <script src="data/recommendation-rules.js"></script>
-    <script src="js/firebase.js"></script>
+    <script src="js/weather.js"></script>
     <script src="js/history.js"></script>
     <script src="js/sensor.js"></script>
     <script src="js/aiService.js"></script>
     <script src="js/app.js"></script>
 
     <script>
-        // ╔══════════════════════════════════════════════════════════════════╗
-        // ║  Dashboard Controller                                           ║
-        // ╚══════════════════════════════════════════════════════════════════╝
-
-        // ─── Inject shell HTML ────────────────────────────────────────────
         document.getElementById("sidebar").innerHTML = buildSidebar("dashboard.html");
-        document.getElementById("topbar").innerHTML = buildTopbar("Dashboard");
+        document.getElementById("topbar").innerHTML = buildTopbar(Lang.t("dashboard.title"));
         document.getElementById("bottomNavInner").innerHTML = buildBottomNav("dashboard.html");
         Lang.applyToPage();
 
-        // ─── State ────────────────────────────────────────────────────────
         let currentMode = "auto";
-        let currentCropId = localStorage.getItem("gobardhan_crop") || "rice";
+        let currentCropId = "rice";
         let currentNPK = { nitrogen: 0, phosphorus: 0, potassium: 0 };
+        let currentEnv = { temperature: null, humidity: null };
         let trendChart = null;
-        let trendHistory = [];
+        let uploadedPhoto = null;
 
-        // ─── Mode Toggle ─────────────────────────────────────────────────
+        Lang.onChange(() => {
+            buildCropSelector();
+            runCropAnalysis(Sensor.getState());
+            document.querySelector(".topbar-page-title").textContent = Lang.t("dashboard.title");
+        });
+
+        async function linkHardwareKit() {
+            const ok = await Sensor.bindKitToCurrentUser();
+            showToast(ok ? "Hardware kit linked to your account!" : "Could not link kit.", ok ? "success" : "error");
+        }
+
+        async function handleSelectedImage(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                uploadedPhoto = await AIService.compressImageFile(file, 640, 0.72);
+                document.getElementById("scanPreviewImg").src = uploadedPhoto.dataUrl;
+                document.getElementById("scanPreviewArea").style.display = "block";
+                document.getElementById("scanAiResult").innerHTML = "Photo ready. Click <strong>Analyse Photo + NPK</strong> to inspect quality & save to Firebase.";
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function analyzeUploadedImage() {
+            if (!uploadedPhoto) return;
+            const btn = document.getElementById("btnRunImageAI");
+            const out = document.getElementById("scanAiResult");
+            const kind = document.getElementById("scanSampleKind").value;
+            const crop = getCropById(currentCropId);
+            btn.disabled = true;
+            btn.textContent = "✨ Analysing…";
+            out.innerHTML = "<i>Running multimodal crop/sample analysis…</i>";
+
+            try {
+                const reply = await AIService.ask({
+                    slurry: kind === "slurry" ? currentNPK : null,
+                    soil: kind === "soil" ? currentNPK : null,
+                    crop,
+                    location: WeatherService.getSavedLocation().name,
+                    weather: window._weatherData?.current || {},
+                    imageBase64: uploadedPhoto.base64,
+                    imageMimeType: uploadedPhoto.mimeType,
+                    question: `Analyze this ${kind} image for quality, health, and nutrient needs.`
+                });
+                await History.saveCropScan({
+                    imageDataUrl: uploadedPhoto.dataUrl,
+                    sampleType: kind,
+                    cropId: currentCropId,
+                    cropName: crop?.name || "",
+                    location: WeatherService.getSavedLocation().name,
+                    npk: currentNPK,
+                    aiSummary: reply
+                });
+                out.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
+                showToast("Scan analysed & saved to your Firebase account.", "success");
+            } catch (err) {
+                out.innerHTML = `<span style="color:var(--clr-low);">Error: ${err.message}</span>`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "✨ Analyse Photo + NPK";
+            }
+        }
+
         function setMode(mode) {
             currentMode = mode;
             document.getElementById("btnAutoMode").classList.toggle("active", mode === "auto");
             document.getElementById("btnManualMode").classList.toggle("active", mode === "manual");
             document.getElementById("manualPanel").style.display = mode === "manual" ? "block" : "none";
-            const sub = document.getElementById("modeSubtitle");
-            sub.textContent = mode === "auto"
-                ? "Reading from ESP32 sensor automatically"
-                : "Enter NPK values manually for analysis";
-
-            if (mode === "auto") {
-                Sensor.startPolling(onSensorUpdate);
-            } else {
-                Sensor.stopPolling();
-            }
+            if (mode === "auto") Sensor.startPolling(onSensorUpdate);
         }
 
-        // ─── Sensor Update Handler ────────────────────────────────────────
         function onSensorUpdate(state) {
             currentNPK = {
                 nitrogen: safeNPK(state.nitrogen),
                 phosphorus: safeNPK(state.phosphorus),
                 potassium: safeNPK(state.potassium)
             };
-            updateNPKCards(currentNPK);
+            currentEnv = { temperature: state.temperature, humidity: state.humidity };
+
+            const badge = document.getElementById("kitSessionBadge");
+            const bindBtn = document.getElementById("bindKitBtn");
+            if (state.isLinkedToMe) {
+                badge.textContent = "Kit Linked to You";
+                badge.className = "badge badge-optimal";
+                bindBtn.style.opacity = "0.85";
+            } else if (state.activeKitSession?.activeUserName) {
+                badge.textContent = `Kit: ${state.activeKitSession.activeUserName}`;
+                badge.className = "badge badge-high";
+            } else {
+                badge.textContent = "Kit Unbound";
+                badge.className = "badge badge-nodata";
+            }
+
+            updateNPKCards(currentNPK, state);
+            updateDHTCards(state);
             updateConnectionStatus(state);
             updateNutrientBars(currentNPK);
-            runCropAnalysis();
-            addToTrend(currentNPK);
-            updateReadingCount();
+            runCropAnalysis(state);
         }
 
-        // ─── Update NPK Cards ─────────────────────────────────────────────
-        function updateNPKCards(npk) {
-            const crop = getCropById(currentCropId);
-            const items = [
-                { id: "nValue", statusId: "nStatus", val: npk.nitrogen, key: "nitrogen", class: "" },
-                { id: "pValue", statusId: "pStatus", val: npk.phosphorus, key: "phosphorus", class: "" },
-                { id: "kValue", statusId: "kStatus", val: npk.potassium, key: "potassium", class: "" }
-            ];
+        function updateDHTCards(state) {
+            const tEl = document.getElementById("dashTemp");
+            const hEl = document.getElementById("dashHum");
+            const bEl = document.getElementById("dhtStatusBadge");
+            const mEl = document.getElementById("deviceModeChip");
 
-            items.forEach(({ id, statusId, val, key }) => {
+            if (state.dhtConnected && state.temperature !== null) {
+                tEl.textContent = `${Number(state.temperature).toFixed(1)} °C`;
+                hEl.textContent = `${Math.round(Number(state.humidity))} %`;
+                bEl.textContent = "Live";
+                bEl.className = "badge badge-optimal";
+            } else {
+                tEl.textContent = "— °C";
+                hEl.textContent = "— %";
+                bEl.textContent = state.esp32Online ? "DHT Offline" : "Waiting";
+                bEl.className = "badge badge-nodata";
+            }
+            if (mEl) mEl.textContent = `Mode: ${(state.mode || "slurry").toUpperCase()}`;
+        }
+
+        function updateNPKCards(npk, state = {}) {
+            const crop = getCropById(currentCropId);
+            const probeOk = state.sensorConnected !== false || currentMode === "manual";
+            [
+                { id: "nValue", statusId: "nStatus", val: npk.nitrogen, key: "nitrogen" },
+                { id: "pValue", statusId: "pStatus", val: npk.phosphorus, key: "phosphorus" },
+                { id: "kValue", statusId: "kStatus", val: npk.potassium, key: "potassium" }
+            ].forEach(({ id, statusId, val, key }) => {
                 const el = document.getElementById(id);
                 const st = document.getElementById(statusId);
                 if (!el || !st) return;
-
-                el.classList.add("updating");
-                setTimeout(() => { el.classList.remove("updating"); }, 200);
-                el.textContent = val;
-
+                el.textContent = probeOk ? val : "—";
                 let status = "nodata";
-                if (crop && val > 0) {
+                if (probeOk && crop && state.dataAvailable) {
                     status = classifyNutrient(val, crop.slurryThresholds[key]);
                 }
-
                 const icons = { low: "↓", optimal: "✓", high: "↑", nodata: "—" };
-                st.innerHTML = `<span>${icons[status]}</span><span>${statusLabel(status)}</span>`;
-                st.className = "npk-card-status";
-                const cs = { low: "rgba(255,100,80,0.3)", optimal: "rgba(100,255,140,0.3)", high: "rgba(255,200,80,0.3)", nodata: "rgba(255,255,255,0.15)" };
-                st.style.background = cs[status] || cs.nodata;
+                st.innerHTML = `<span>${icons[status]}</span><span>${!probeOk ? "Probe Off" : statusLabel(status)}</span>`;
             });
         }
 
-        // ─── Connection Status ────────────────────────────────────────────
         function updateConnectionStatus(state) {
             const set = (dotId, statusId, online, label) => {
                 const dot = document.getElementById(dotId);
                 const txt = document.getElementById(statusId);
-                if (!dot || !txt) return;
-                dot.className = `status-dot ${online ? "online" : "offline"}`;
-                txt.textContent = label;
+                if (dot) dot.className = `status-dot ${online ? "online" : "offline"}`;
+                if (txt) txt.textContent = label;
             };
-
-            const espOnline = !!state.esp32Online;
-            const wifiOk = !!state.wifiConnected;
-            const sensorOk = !!state.sensorConnected && state.dataAvailable;
-
-            set("esp32Dot", "esp32Status", espOnline, espOnline ? Lang.t("conn.connected") : Lang.t("conn.offline"));
-            set("wifiDot", "wifiStatus", wifiOk, wifiOk ? Lang.t("conn.connected") : Lang.t("conn.notConnected"));
-            set("sensorDot", "sensorStatus", sensorOk, sensorOk ? Lang.t("conn.live") : (state.dataAvailable ? Lang.t("conn.noData") : Lang.t("conn.noData")));
-
-            const ip = document.getElementById("ipStatus");
-            if (ip) ip.textContent = state.ip || "—";
-
-            const lu = document.getElementById("lastUpdate");
-            if (lu) lu.textContent = state.lastSuccess ? timeAgo(state.lastSuccess) : "—";
+            set("esp32Dot", "esp32Status", !!state.esp32Online, state.esp32Online ? Lang.t("conn.connected") : Lang.t("conn.offline"));
+            set("wifiDot", "wifiStatus", !!state.wifiConnected, state.wifiConnected ? Lang.t("conn.connected") : Lang.t("conn.notConnected"));
+            set("sensorDot", "sensorStatus", !!state.sensorConnected, state.sensorConnected ? (state.dataAvailable ? "Valid" : "Connected") : "Disconnected");
+            document.getElementById("lastUpdate").textContent = state.lastSuccess ? timeAgo(state.lastSuccess) : "—";
         }
 
-        // ─── Nutrient Bars ────────────────────────────────────────────────
         function updateNutrientBars(npk) {
             const crop = getCropById(currentCropId);
             const items = [
-                { key: "nitrogen", label: "Nitrogen (N)", val: npk.nitrogen, cls: "nitrogen", max: 300 },
-                { key: "phosphorus", label: "Phosphorus (P)", val: npk.phosphorus, cls: "phosphorus", max: 150 },
-                { key: "potassium", label: "Potassium (K)", val: npk.potassium, cls: "potassium", max: 200 }
+                { key: "nitrogen", label: Lang.t("dashboard.nitrogen"), val: npk.nitrogen, cls: "nitrogen", max: 300 },
+                { key: "phosphorus", label: Lang.t("dashboard.phosphorus"), val: npk.phosphorus, cls: "phosphorus", max: 150 },
+                { key: "potassium", label: Lang.t("dashboard.potassium"), val: npk.potassium, cls: "potassium", max: 200 }
             ];
-
-            const container = document.getElementById("nutrientBarsContainer");
-            if (!container) return;
-
-            container.innerHTML = items.map(item => {
+            document.getElementById("nutrientBarsContainer").innerHTML = items.map((item) => {
                 const pct = Math.min((item.val / item.max) * 100, 100);
                 const status = crop ? classifyNutrient(item.val, crop.slurryThresholds[item.key]) : "nodata";
                 const colors = { low: "var(--clr-low)", optimal: "var(--clr-optimal)", high: "var(--clr-high)", nodata: "var(--clr-nodata)" };
-                const badges = { low: "badge-low", optimal: "badge-optimal", high: "badge-high", nodata: "badge-nodata" };
-
-                return `
-      <div class="nutrient-bar-item">
-        <div class="nutrient-bar-header">
-          <span class="nutrient-label">${item.label}</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="nutrient-val">${item.val} mg/kg</span>
-            <span class="badge ${badges[status]}">${statusLabel(status)}</span>
-          </div>
-        </div>
-        <div class="nutrient-bar-track">
-          <div class="nutrient-bar-fill ${item.cls}" style="width:${pct}%;background:${colors[status]};opacity:0.85;"></div>
-        </div>
-      </div>`;
+                return `<div class="nutrient-bar-item">
+                  <div class="nutrient-bar-header">
+                    <span class="nutrient-label">${item.label}</span>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span class="nutrient-val">${item.val} mg/kg</span>
+                      <span class="badge ${statusClass(status)}">${statusLabel(status)}</span>
+                    </div>
+                  </div>
+                  <div class="nutrient-bar-track"><div class="nutrient-bar-fill ${item.cls}" style="width:${pct}%;background:${colors[status]};"></div></div>
+                </div>`;
             }).join("");
         }
 
-        // ─── Crop Selector ────────────────────────────────────────────────
         function buildCropSelector() {
             const container = document.getElementById("cropSelector");
             if (!container) return;
-
-            container.innerHTML = CROPS.map(crop => `
-    <div class="crop-chip${crop.id === currentCropId ? " selected" : ""}"
-         onclick="selectCrop('${crop.id}')"
-         role="button" tabindex="0" title="${crop.scientificName}">
-      <span>${crop.icon}</span>
-      <span>${crop.name}</span>
-    </div>`).join("");
+            container.innerHTML = CROPS.map((crop) => `
+              <div class="crop-chip${crop.id === currentCropId ? " selected" : ""}" onclick="selectCrop('${crop.id}')" role="button" tabindex="0">
+                <span>${crop.icon}</span><span>${getCropDisplayName(crop)}</span>
+              </div>`).join("");
         }
 
-        function selectCrop(id) {
+        async function selectCrop(id) {
             currentCropId = id;
-            localStorage.setItem("gobardhan_crop", id);
             buildCropSelector();
-            updateNPKCards(currentNPK);
+            const st = Sensor.getState();
+            updateNPKCards(currentNPK, st);
             updateNutrientBars(currentNPK);
-            runCropAnalysis();
+            runCropAnalysis(st);
+            Auth.updateProfile({ defaultCrop: id }).catch(() => {});
         }
 
-        // ─── Crop Analysis Result ─────────────────────────────────────────
-        function runCropAnalysis() {
+        function runCropAnalysis(state = {}) {
             const container = document.getElementById("cropAnalysisResult");
             if (!container) return;
-
-            const hasData = currentNPK.nitrogen > 0 || currentNPK.phosphorus > 0 || currentNPK.potassium > 0;
-            if (!hasData) {
-                container.innerHTML = `<div class="empty-state" style="padding:var(--space-md);">
-      <div class="empty-icon">🌾</div>
-      <p>${Lang.t("common.noReading")}</p>
-    </div>`;
+            if (!state.dataAvailable && currentMode !== "manual") {
+                container.innerHTML = `<div class="empty-state" style="padding:var(--space-md);"><p>${Lang.t("common.noReading")}</p></div>`;
                 return;
             }
-
-            const result = recommendationEngine({
-                nitrogen: currentNPK.nitrogen,
-                phosphorus: currentNPK.phosphorus,
-                potassium: currentNPK.potassium,
-                cropId: currentCropId
-            });
-
-            if (result.error) {
-                container.innerHTML = `<div class="alert alert-warning">⚠️ ${result.error}</div>`;
-                return;
-            }
-
-            const { nutrientStatus, enrichment, summary, confidence, confidenceLabel: cl } = result;
-            const statusIcon = { low: "⬇️", optimal: "✅", high: "⬆️", nodata: "❓" };
-
+            const res = recommendationEngine({ ...currentNPK, cropId: currentCropId });
+            if (res.error) return;
             container.innerHTML = `
-    <div class="divider"></div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
-      ${[["N", "nitrogen"], ["P", "phosphorus"], ["K", "potassium"]].map(([sym, key]) => {
-                const s = nutrientStatus[sym] || "nodata";
-                return `<div class="flex items-center justify-between">
-          <span style="font-weight:600;font-size:0.9rem;">${sym} — ${["nitrogen", "phosphorus", "potassium"].indexOf(key) === 0 ? "Nitrogen" : key === "phosphorus" ? "Phosphorus" : "Potassium"}</span>
-          <span class="badge ${statusClass(s)}">${statusIcon[s]} ${statusLabel(s)}</span>
-        </div>`;
-            }).join("")}
-    </div>
-    <div style="margin-top:12px;padding:10px 12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);font-size:0.835rem;color:var(--clr-text-secondary);">
-      ${summary}
-    </div>
-    <div class="flex items-center justify-between" style="margin-top:10px;">
-      <span style="font-size:0.78rem;color:var(--clr-text-muted);" data-i18n="rec.confidence">Confidence</span>
-      <span class="badge badge-primary">${confidence}% — ${cl}</span>
-    </div>
-    <a href="recommendations.html" class="btn btn-primary btn-sm w-full" style="margin-top:12px;">
-      🌱 Full Recommendation →
-    </a>`;
+              <div class="divider"></div>
+              <div style="margin-top:8px;padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);font-size:0.86rem;color:var(--clr-text-secondary);">
+                ${res.summary}
+              </div>
+              <a href="calculate.html" class="btn btn-primary w-full" style="margin-top:12px;">🧮 Full Soil + Slurry Calculate →</a>`;
         }
 
-        // ─── Trend Chart ─────────────────────────────────────────────────
+        function submitManual() {
+            const n = document.getElementById("manualN").value.trim();
+            const p = document.getElementById("manualP").value.trim();
+            const k = document.getElementById("manualK").value.trim();
+            const sampleMode = document.getElementById("manualSampleType").value;
+            const errEl = document.getElementById("manualError");
+            errEl.style.display = "none";
+            if (n === "" || p === "" || k === "") { errEl.textContent = Lang.t("manual.error.empty"); errEl.style.display = "flex"; return; }
+            Sensor.setManualData(n, p, k, currentEnv.temperature, currentEnv.humidity, sampleMode);
+            showToast(`Manual ${sampleMode} values applied.`, "success");
+        }
+
+        function clearManual() {
+            ["manualN", "manualP", "manualK"].forEach((id) => { document.getElementById(id).value = ""; });
+        }
+
+        function populateLocationSelect() {
+            const sel = document.getElementById("weatherLocationSelect");
+            const current = WeatherService.getSavedLocation();
+            sel.innerHTML = WeatherService.PRESET_LOCATIONS.map((l) => `<option value="${l.lat},${l.lon}">${l.name} (${l.zone})</option>`).join("");
+            const match = WeatherService.PRESET_LOCATIONS.find((l) => Math.abs(l.lat - current.lat) < 0.05 && Math.abs(l.lon - current.lon) < 0.05);
+            if (match) sel.value = `${match.lat},${match.lon}`;
+        }
+
+        async function onPresetLocationChange(val) {
+            const [latStr, lonStr] = val.split(",");
+            const preset = WeatherService.PRESET_LOCATIONS.find((l) => String(l.lat) === latStr && String(l.lon) === lonStr);
+            if (preset) {
+                await WeatherService.setLocation(preset);
+                await loadWeatherCard(true);
+            }
+        }
+
+        async function detectGpsLocation() {
+            try {
+                const loc = await WeatherService.detectBrowserLocation();
+                populateLocationSelect();
+                await loadWeatherCard(true);
+                showToast(`Location saved: ${loc.name}`, "success");
+            } catch {
+                showToast("Location permission denied.", "warning");
+            }
+        }
+
+        async function loadWeatherCard(force = false) {
+            const box = document.getElementById("weatherBox");
+            try {
+                const w = await WeatherService.getWeather(force);
+                const c = w.current;
+                const todayIdx = Math.max(0, w.daily.length - 5);
+                const forecast = w.daily.slice(todayIdx, todayIdx + 3);
+                box.innerHTML = `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);margin-bottom:10px;">
+                    <div>
+                      <div style="font-size:0.78rem;color:var(--clr-text-muted);">${w.location.name}</div>
+                      <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--clr-text);">${c.icon} ${c.temperature ?? "—"} °C</div>
+                      <div style="font-size:0.82rem;color:var(--clr-text-secondary);">${c.condition}</div>
+                    </div>
+                    <div style="text-align:right;font-size:0.82rem;color:var(--clr-text-secondary);">
+                      <div>💧 ${c.humidity ?? "—"}%</div>
+                      <div>🌧️ ${c.rain ?? 0} mm</div>
+                    </div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+                    ${forecast.map((d) => `
+                      <div style="padding:6px;background:var(--clr-surface-2);border:1px solid var(--clr-border-light);border-radius:var(--radius-sm);text-align:center;font-size:0.74rem;color:var(--clr-text);">
+                        <div style="font-weight:600;">${d.date.slice(5)}</div>
+                        <div>${d.condition.icon}</div>
+                        <div>${Math.round(d.tempMax ?? 0)}° / ${Math.round(d.tempMin ?? 0)}°</div>
+                      </div>`).join("")}
+                  </div>`;
+            } catch {
+                box.innerHTML = `<div class="alert alert-warning">Weather unavailable.</div>`;
+            }
+        }
+
+        async function loadRecentAnalysis() {
+            const list = await History.getAnalyses(1);
+            if (!list.length) return;
+            const a = list[0];
+            document.getElementById("recentAnalysisBox").innerHTML = `
+              <div style="padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong>${a.cropIcon || "🌾"} ${a.cropName || "Crop"}</strong>
+                  <span class="badge badge-primary">${(a.primaryMode || "slurry").toUpperCase()}</span>
+                </div>
+                <div style="font-size:0.84rem;color:var(--clr-text-secondary);">
+                  Slurry: ${a.slurry?.nitrogen ?? "—"}/${a.slurry?.phosphorus ?? "—"}/${a.slurry?.potassium ?? "—"} ·
+                  Soil: ${a.soil?.nitrogen ?? "—"}/${a.soil?.phosphorus ?? "—"}/${a.soil?.potassium ?? "—"}
+                </div>
+                <div style="font-size:0.75rem;color:var(--clr-text-muted);margin-top:4px;">${timeAgo(a.timestamp)}</div>
+              </div>`;
+        }
+
         function initTrendChart() {
             const ctx = document.getElementById("npkTrendChart");
             if (!ctx) return;
-
             trendChart = new Chart(ctx, {
                 type: "line",
                 data: {
                     labels: [],
                     datasets: [
-                        {
-                            label: "Nitrogen (N)",
-                            data: [],
-                            borderColor: "#2196f3",
-                            backgroundColor: "rgba(33,150,243,0.1)",
-                            tension: 0.4,
-                            fill: true,
-                            pointRadius: 3,
-                            pointHoverRadius: 5
-                        },
-                        {
-                            label: "Phosphorus (P)",
-                            data: [],
-                            borderColor: "#ff5722",
-                            backgroundColor: "rgba(255,87,34,0.08)",
-                            tension: 0.4,
-                            fill: true,
-                            pointRadius: 3,
-                            pointHoverRadius: 5
-                        },
-                        {
-                            label: "Potassium (K)",
-                            data: [],
-                            borderColor: "#9c27b0",
-                            backgroundColor: "rgba(156,39,176,0.08)",
-                            tension: 0.4,
-                            fill: true,
-                            pointRadius: 3,
-                            pointHoverRadius: 5
-                        }
+                        { label: "Nitrogen (N)", data: [], borderColor: "#2196f3", tension: 0.35 },
+                        { label: "Phosphorus (P)", data: [], borderColor: "#ff5722", tension: 0.35 },
+                        { label: "Potassium (K)", data: [], borderColor: "#9c27b0", tension: 0.35 }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    animation: { duration: 500 },
-                    interaction: { mode: "index", intersect: false },
-                    plugins: {
-                        legend: {
-                            position: "top",
-                            labels: { font: { family: "Inter", size: 12 }, usePointStyle: true }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} mg/kg`
-                            }
-                        }
-                    },
-                    scales: {
-                        x: {
-                            grid: { color: "rgba(0,0,0,0.04)" },
-                            ticks: { font: { size: 11 } }
-                        },
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: "rgba(0,0,0,0.04)" },
-                            ticks: { font: { size: 11 }, callback: v => `${v}` }
-                        }
-                    }
-                }
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
             });
-
-            // Load history into chart
-            loadHistoryIntoChart();
-        }
-
-        function addToTrend(npk) {
-            trendHistory.push({ ...npk, t: Date.now() });
-            if (trendHistory.length > 20) trendHistory.shift();
             refreshChart();
         }
 
-        function refreshChart() {
-            if (!trendChart || trendHistory.length === 0) return;
-
-            const labels = trendHistory.map(r => {
-                const d = new Date(r.t);
-                return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
-            });
-
-            trendChart.data.labels = labels;
-            trendChart.data.datasets[0].data = trendHistory.map(r => r.nitrogen);
-            trendChart.data.datasets[1].data = trendHistory.map(r => r.phosphorus);
-            trendChart.data.datasets[2].data = trendHistory.map(r => r.potassium);
+        async function refreshChart() {
+            if (!trendChart) return;
+            const hist = await History.getAll();
+            const pts = hist.slice(0, 20).reverse();
+            trendChart.data.labels = pts.map((r) => new Date(r.timestamp).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }));
+            trendChart.data.datasets[0].data = pts.map((r) => r.nitrogen);
+            trendChart.data.datasets[1].data = pts.map((r) => r.phosphorus);
+            trendChart.data.datasets[2].data = pts.map((r) => r.potassium);
             trendChart.update("none");
         }
 
-        async function loadHistoryIntoChart() {
-            try {
-                const hist = await History.getAll();
-                trendHistory = hist.slice(0, 20).reverse().map(r => ({
-                    nitrogen: r.nitrogen, phosphorus: r.phosphorus, potassium: r.potassium,
-                    t: r.timestamp
-                }));
-                refreshChart();
-            } catch { /* ignore */ }
-        }
-
-        // ─── Manual Entry ─────────────────────────────────────────────────
-        function submitManual() {
-            const n = document.getElementById("manualN").value.trim();
-            const p = document.getElementById("manualP").value.trim();
-            const k = document.getElementById("manualK").value.trim();
-            const errEl = document.getElementById("manualError");
-
-            errEl.style.display = "none";
-
-            if (!n || !p || !k) {
-                errEl.textContent = Lang.t("manual.error.empty");
-                errEl.style.display = "flex";
-                return;
-            }
-
-            const nv = Number(n), pv = Number(p), kv = Number(k);
-            const lim = window.CONFIG?.NPK_LIMITS || { min: 0, max: 9999 };
-
-            if (isNaN(nv) || isNaN(pv) || isNaN(kv) ||
-                nv < lim.min || pv < lim.min || kv < lim.min ||
-                nv > lim.max || pv > lim.max || kv > lim.max) {
-                errEl.textContent = Lang.t("manual.error.invalid");
-                errEl.style.display = "flex";
-                return;
-            }
-
-            Sensor.setManualData(nv, pv, kv);
-            const state = Sensor.getState();
-            currentNPK = { nitrogen: nv, phosphorus: pv, potassium: kv };
-            updateNPKCards(currentNPK);
-            updateNutrientBars(currentNPK);
-            runCropAnalysis();
-            addToTrend(currentNPK);
-            showToast("NPK values analysed from manual entry.", "success");
-        }
-
-        function clearManual() {
-            ["manualN", "manualP", "manualK"].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = "";
-            });
-            document.getElementById("manualError").style.display = "none";
-        }
-
-        // ─── Save Reading ─────────────────────────────────────────────────
-        async function saveCurrentReading() {
-            const hasData = currentNPK.nitrogen > 0 || currentNPK.phosphorus > 0 || currentNPK.potassium > 0;
-            if (!hasData) {
-                showToast("No NPK data to save. Please read sensor or enter values.", "warning");
-                return;
-            }
-
-            try {
-                await History.addReading({
-                    ...currentNPK,
-                    crop: currentCropId,
-                    source: currentMode === "auto" ? "sensor" : "manual",
-                    status: "saved",
-                    timestamp: Date.now()
-                });
-                updateReadingCount();
-                showToast("Reading saved successfully.", "success");
-            } catch (e) {
-                showToast("Failed to save reading.", "error");
-            }
-        }
-
-        function updateReadingCount() {
-            const el = document.getElementById("readingCountBadge");
-            if (el) el.textContent = History.count();
-        }
-
-        // ─── Demo Data ────────────────────────────────────────────────────
-        function loadDemoData() {
-            const demo = window.CONFIG?.DEMO_DATA;
-            if (!demo) return;
-            currentNPK = { nitrogen: demo.nitrogen, phosphorus: demo.phosphorus, potassium: demo.potassium };
-            Sensor.setManualData(demo.nitrogen, demo.phosphorus, demo.potassium);
-            updateNPKCards(currentNPK);
-            updateNutrientBars(currentNPK);
-            runCropAnalysis();
-            addToTrend(currentNPK);
-            showToast("Demo data loaded. Labelled as DEMO — not real sensor data.", "warning");
-        }
-
-        // ─── Firebase badge ───────────────────────────────────────────────
-        function updateFirebaseBadge() {
-            const el = document.getElementById("firebaseStatusBadge");
-            if (!el) return;
-            setTimeout(() => {
-                if (window.FirebaseDB?.isAvailable()) {
-                    el.textContent = "Connected";
-                    el.className = "badge badge-optimal";
-                } else if (window.CONFIG?.USE_FIREBASE) {
-                    el.textContent = "Error";
-                    el.className = "badge badge-low";
-                } else {
-                    el.textContent = "Disabled";
-                    el.className = "badge badge-nodata";
-                }
-            }, 2000);
-        }
-
-        // ─── AI Suggestion ────────────────────────────────────────────────
         async function askAiForSuggestion() {
-            const btn = document.getElementById('btnAskAi');
-            const box = document.getElementById('aiResultBox');
-
-            if (currentNPK.nitrogen === 0 && currentNPK.phosphorus === 0 && currentNPK.potassium === 0) {
-                showToast("Please collect or enter sensor data first.", "warning");
-                return;
-            }
-
+            const btn = document.getElementById("btnAskAi");
+            const box = document.getElementById("aiResultBox");
             btn.disabled = true;
-            btn.textContent = "✨ Thinking...";
-            box.style.display = 'block';
-            box.innerHTML = '<i>Connecting to Gemini AI...</i>';
-
+            btn.textContent = "✨ Thinking…";
+            box.style.display = "block";
+            box.innerHTML = "<i>Consulting AI advisor…</i>";
             try {
-                const response = await window.AIService.ask({
-                    mode: 'slurry',
-                    npk: currentNPK,
-                    crop: getCropById(currentCropId)
+                const reply = await AIService.ask({
+                    slurry: currentNPK,
+                    crop: getCropById(currentCropId),
+                    location: WeatherService.getSavedLocation().name,
+                    weather: window._weatherData?.current || {}
                 });
-
-                // Convert markdown link/bold loosely:
-                let formatted = response
-                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                    .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color:var(--clr-primary); text-decoration:underline;">$1</a>')
-                    .replace(/\n/g, '<br/>');
-
-                box.innerHTML = formatted;
+                box.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
             } catch (err) {
-                box.innerHTML = `<span style="color:red">Error: ${err.message}</span>`;
+                box.innerHTML = `<span style="color:var(--clr-low);">AI Error: ${err.message}</span>`;
             } finally {
                 btn.disabled = false;
                 btn.textContent = "✨ Generate Insight";
             }
         }
 
-        // ─── Init ─────────────────────────────────────────────────────────
-        document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("DOMContentLoaded", async () => {
+            await Auth.init();
+            currentCropId = Auth.getSession().defaultCrop || "rice";
             buildCropSelector();
+            populateLocationSelect();
             initTrendChart();
+            loadWeatherCard();
+            loadRecentAnalysis();
             updateConnectionStatus({});
             updateNutrientBars({ nitrogen: 0, phosphorus: 0, potassium: 0 });
-            runCropAnalysis();
-            updateReadingCount();
-            updateFirebaseBadge();
-
-            // Start sensor polling
             Sensor.startPolling(onSensorUpdate);
-
-            // Refresh "last update" text every 10s
-            setInterval(() => {
-                const state = Sensor.getState();
-                const lu = document.getElementById("lastUpdate");
-                if (lu && state.lastSuccess) lu.textContent = timeAgo(state.lastSuccess);
-            }, 10000);
         });
     </script>
-
 </body>
 
 </html>

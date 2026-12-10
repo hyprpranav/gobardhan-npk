@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GoBARDHAN Admin Panel — Approve new user requests, manage users, inspect user-scoped sensor data & crop scans." />
+    <title>Admin Panel — GoBARDHAN</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>🛡️ <span data-i18n="nav.admin">Admin Panel</span></h1>
+                        <p>Administrator: <strong>Sheik Davood K</strong> · Approve signup requests, inspect per-user sensor readings &amp; scans, and configure system settings.</p>
+                    </div>
+
+                    <!-- Section Tabs -->
+                    <div class="mode-toggle-bar" style="margin-bottom:var(--space-lg);">
+                        <div class="toggle-group" role="tablist" style="flex-wrap:wrap;">
+                            <button class="toggle-btn active" id="admTabPending" onclick="showAdminSection('pending')">⏳ Pending Requests <span id="pendingCountBadge" class="badge badge-high">0</span></button>
+                            <button class="toggle-btn" id="admTabUsers" onclick="showAdminSection('users')">👥 All Users</button>
+                            <button class="toggle-btn" id="admTabData" onclick="showAdminSection('data')">📊 User Readings &amp; Scans</button>
+                            <button class="toggle-btn" id="admTabSys" onclick="showAdminSection('settings')">⚙️ System Settings</button>
+                        </div>
+                    </div>
+
+                    <!-- 1. PENDING APPROVALS -->
+                    <section id="secPending">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">⏳</span> New User Approval Requests</h2>
+                                <button class="btn btn-ghost btn-sm" onclick="loadAllAdminData()">↻ Refresh</button>
+                            </div>
+                            <div id="pendingList" style="display:flex;flex-direction:column;gap:12px;"></div>
+                        </div>
+                    </section>
+
+                    <!-- 2. ALL REGISTERED USERS -->
+                    <section id="secUsers" style="display:none;">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">👥</span> User Management</h2>
+                                <button class="btn btn-ghost btn-sm" onclick="loadAllAdminData()">↻ Refresh</button>
+                            </div>
+                            <div class="data-table-wrap">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
+                                    <thead>
+                                        <tr style="border-bottom:2px solid var(--clr-border);">
+                                            <th style="text-align:left;padding:10px;">Name</th>
+                                            <th style="text-align:left;padding:10px;">Username</th>
+                                            <th style="text-align:left;padding:10px;">Email (Immutable)</th>
+                                            <th style="text-align:left;padding:10px;">Phone / Location</th>
+                                            <th style="text-align:center;padding:10px;">Status</th>
+                                            <th style="text-align:center;padding:10px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. PER-USER READINGS, ANALYSES & CROP SCANS -->
+                    <section id="secData" style="display:none;">
+                        <div class="card" style="margin-bottom:var(--space-lg);">
+                            <div class="section-header">
+                                <h2><span class="icon">📡</span> Inspect User Data</h2>
+                                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                    <select id="inspectUserSelect" class="form-control" style="min-width:220px;" onchange="renderInspectedUserData()"></select>
+                                    <button class="btn btn-primary btn-sm" onclick="exportUserReadings()">📥 Export CSV</button>
+                                </div>
+                            </div>
+
+                            <div id="inspectLiveStatus" style="margin-bottom:var(--space-md);"></div>
+
+                            <div class="data-table-wrap" style="margin-bottom:var(--space-lg);">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+                                    <thead>
+                                        <tr style="border-bottom:2px solid var(--clr-border);">
+                                            <th style="text-align:left;padding:8px;">Time</th>
+                                            <th style="text-align:left;padding:8px;">User</th>
+                                            <th style="text-align:left;padding:8px;">Sample</th>
+                                            <th style="text-align:center;padding:8px;">N / P / K</th>
+                                            <th style="text-align:center;padding:8px;">T / H</th>
+                                            <th style="text-align:left;padding:8px;">Source</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminReadingsBody"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="section-header">
+                                <h2><span class="icon">📷</span> Crop &amp; Sample Image Scans</h2>
+                            </div>
+                            <div id="adminScansGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;"></div>
+                        </div>
+                    </section>
+
+                    <!-- 4. SYSTEM SETTINGS -->
+                    <section id="secSettings" style="display:none;">
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">⚙️</span> Global System Settings</h2>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-md);margin-bottom:var(--space-md);">
+                                <div class="form-group">
+                                    <label class="form-label" for="sysWeatherProvider">Weather Provider</label>
+                                    <select id="sysWeatherProvider" class="form-control">
+                                        <option value="open-meteo">Open-Meteo (IST)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysAiProvider">AI Provider</label>
+                                    <select id="sysAiProvider" class="form-control">
+                                        <option value="google-gemini">Google Gemini (Multimodal)</option>
+                                        <option value="disabled">Disabled (Rule-Based Only)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysAiModel">Gemini Model</label>
+                                    <input type="text" id="sysAiModel" class="form-control" value="gemini-1.5-flash" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="sysOfflineSec">Sensor Offline Timeout (sec)</label>
+                                    <input type="number" id="sysOfflineSec" class="form-control" value="45" min="15" max="600" />
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-lg" onclick="saveSystemSettings()">💾 Save System Settings</button>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);padding:16px;">
+        <div class="card card-lg" style="max-width:420px;width:100%;">
+            <h3 style="margin-bottom:var(--space-md);">Edit User Profile</h3>
+            <input type="hidden" id="editUid" />
+            <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">Email (Immutable)</label>
+                <input type="text" id="editEmail" class="form-control" readonly disabled />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">Name</label>
+                <input type="text" id="editName" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+                <label class="form-label">Phone</label>
+                <input type="text" id="editPhone" class="form-control" />
+            </div>
+            <div class="form-group" style="margin-bottom:var(--space-md);">
+                <label class="form-label">Location</label>
+                <input type="text" id="editLocation" class="form-control" />
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary w-full" onclick="saveEditedUser()">Save</button>
+                <button class="btn btn-ghost w-full" onclick="document.getElementById('editUserModal').style.display='none'">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("admin-panel.html");
+        document.getElementById("topbar").innerHTML = buildTopbar(Lang.t("nav.admin"));
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("admin-panel.html");
+        Lang.applyToPage();
+
+        let _usersMap = {};
+        let _activeReadingsView = [];
+
+        function showAdminSection(sec) {
+            const map = { pending: "secPending", users: "secUsers", data: "secData", settings: "secSettings" };
+            const tabs = { pending: "admTabPending", users: "admTabUsers", data: "admTabData", settings: "admTabSys" };
+            Object.keys(map).forEach((k) => {
+                document.getElementById(map[k]).style.display = k === sec ? "block" : "none";
+                document.getElementById(tabs[k]).classList.toggle("active", k === sec);
+            });
+            if (sec === "data") renderInspectedUserData();
+            if (sec === "settings") loadSystemSettings();
+        }
+
+        async function loadAllAdminData() {
+            _usersMap = await window.FirebaseDB.adminGetAllUsersNode();
+            renderPendingList();
+            renderUsersTable();
+            populateInspectSelect();
+        }
+
+        function renderPendingList() {
+            const pending = Object.entries(_usersMap)
+                .map(([uid, obj]) => ({ uid, ...(obj.profile || {}) }))
+                .filter((u) => u.email && u.status === "pending");
+
+            document.getElementById("pendingCountBadge").textContent = pending.length;
+            const container = document.getElementById("pendingList");
+            if (!pending.length) {
+                container.innerHTML = `<div class="alert alert-success">✅ No pending registration requests right now.</div>`;
+                return;
+            }
+
+            container.innerHTML = pending.map((u) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:14px;background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
+                <div>
+                  <div style="font-weight:700;font-size:1rem;">${u.name || "Applicant"} <span class="chip">@${u.username || "—"}</span></div>
+                  <div style="font-size:0.84rem;color:var(--clr-text-secondary);">${u.email} · ${u.phone || "No phone"} · ${u.location || "No location"}</div>
+                  <div style="font-size:0.75rem;color:var(--clr-text-muted);">Requested: ${u.createdAt ? formatTimestamp(u.createdAt) : "—"}</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-primary" onclick="reviewUser('${u.uid}', true)">✅ Approve</button>
+                  <button class="btn btn-danger" onclick="reviewUser('${u.uid}', false)">❌ Reject</button>
+                </div>
+              </div>`).join("");
+        }
+
+        async function reviewUser(uid, approve) {
+            const res = await window.FirebaseDB.adminSetUserProfileStatus(uid, {
+                status: approve ? "approved" : "rejected",
+                active: approve,
+                reviewedAt: Date.now()
+            });
+            showToast(res.success ? (approve ? "User approved and enabled!" : "User rejected.") : "Failed.", res.success ? "success" : "error");
+            await loadAllAdminData();
+        }
+
+        function renderUsersTable() {
+            const users = Object.entries(_usersMap)
+                .filter(([, obj]) => obj && obj.profile && obj.profile.email)
+                .map(([uid, obj]) => ({ uid, ...obj.profile }));
+
+            const tbody = document.getElementById("usersTableBody");
+            if (!users.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="padding:16px;text-align:center;">No registered users found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map((u) => {
+                const stBadge = u.status === "pending"
+                    ? `<span class="badge badge-high">Pending</span>`
+                    : (u.active ? `<span class="badge badge-optimal">Active</span>` : `<span class="badge badge-low">Disabled</span>`);
+                return `<tr style="border-bottom:1px solid var(--clr-border-light);">
+                  <td style="padding:10px;font-weight:600;">${u.name || "—"} ${u.role === "admin" ? `<span class="badge badge-primary">Admin</span>` : ""}</td>
+                  <td style="padding:10px;">@${u.username || "—"}</td>
+                  <td style="padding:10px;">${u.email}</td>
+                  <td style="padding:10px;">${u.phone || "—"}<br/><span style="font-size:0.76rem;color:var(--clr-text-muted);">${u.location || ""}</span></td>
+                  <td style="padding:10px;text-align:center;">${stBadge}</td>
+                  <td style="padding:10px;text-align:center;display:flex;gap:4px;justify-content:center;flex-wrap:wrap;">
+                    <button class="btn btn-ghost btn-sm" onclick="openEditUser('${u.uid}')">✏️</button>
+                    ${u.role !== "admin" ? `<button class="btn btn-ghost btn-sm" onclick="toggleActive('${u.uid}', ${!u.active})">${u.active ? "🚫 Disable" : "✅ Enable"}</button>` : ""}
+                    <button class="btn btn-ghost btn-sm" onclick="sendReset('${u.email}')">🔑 Reset PW</button>
+                  </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function openEditUser(uid) {
+            const u = _usersMap[uid]?.profile;
+            if (!u) return;
+            document.getElementById("editUid").value = uid;
+            document.getElementById("editEmail").value = u.email;
+            document.getElementById("editName").value = u.name || "";
+            document.getElementById("editPhone").value = u.phone || "";
+            document.getElementById("editLocation").value = u.location || "";
+            document.getElementById("editUserModal").style.display = "flex";
+        }
+
+        async function saveEditedUser() {
+            const uid = document.getElementById("editUid").value;
+            const res = await window.FirebaseDB.adminSetUserProfileStatus(uid, {
+                name: document.getElementById("editName").value.trim(),
+                phone: document.getElementById("editPhone").value.trim(),
+                location: document.getElementById("editLocation").value.trim()
+            });
+            document.getElementById("editUserModal").style.display = "none";
+            showToast(res.success ? "User profile updated." : "Update failed.", res.success ? "success" : "error");
+            await loadAllAdminData();
+        }
+
+        async function toggleActive(uid, active) {
+            await window.FirebaseDB.adminSetUserProfileStatus(uid, {
+                active,
+                status: active ? "approved" : "disabled"
+            });
+            showToast(`User ${active ? "enabled" : "disabled"}.`, "success");
+            await loadAllAdminData();
+        }
+
+        async function sendReset(email) {
+            try {
+                await Auth.sendPasswordReset(email);
+                showToast(`Password reset email sent to ${email}.`, "success");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        function populateInspectSelect() {
+            const sel = document.getElementById("inspectUserSelect");
+            const users = Object.entries(_usersMap)
+                .filter(([, obj]) => obj && obj.profile)
+                .map(([uid, obj]) => ({ uid, ...obj.profile }));
+            sel.innerHTML = `<option value="ALL">All Users Combined</option>` +
+                users.map((u) => `<option value="${u.uid}">${u.name || u.email} (@${u.username || "user"})</option>`).join("");
+        }
+
+        function renderInspectedUserData() {
+            const selectedUid = document.getElementById("inspectUserSelect").value || "ALL";
+            const rows = [];
+            const scans = [];
+            let liveHtml = "";
+
+            Object.entries(_usersMap).forEach(([uid, uObj]) => {
+                if (selectedUid !== "ALL" && selectedUid !== uid) return;
+                const uname = uObj.profile?.name || uObj.profile?.username || uid.slice(0, 8);
+
+                if (selectedUid !== "ALL" && uObj.liveSensor) {
+                    const l = uObj.liveSensor;
+                    liveHtml = `<div class="alert alert-info">
+                      📡 <strong>Live Sensor for ${uname}:</strong> N=${l.nitrogen} · P=${l.phosphorus} · K=${l.potassium} mg/kg · T=${l.temperature ?? "—"}°C · H=${l.humidity ?? "—"}% (${l.timestamp ? timeAgo(l.timestamp) : "—"})
+                    </div>`;
+                }
+
+                Object.entries(uObj.sensorReadings || {}).forEach(([id, r]) => {
+                    rows.push({ id, userLabel: uname, ...r });
+                });
+                Object.entries(uObj.cropScans || {}).forEach(([id, s]) => {
+                    scans.push({ id, userLabel: uname, ...s });
+                });
+            });
+
+            rows.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            scans.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            _activeReadingsView = rows;
+
+            document.getElementById("inspectLiveStatus").innerHTML = liveHtml;
+            document.getElementById("adminReadingsBody").innerHTML = rows.length
+                ? rows.map((r) => `
+                  <tr style="border-bottom:1px solid var(--clr-border-light);">
+                    <td style="padding:8px;">${formatTimestamp(r.timestamp)}</td>
+                    <td style="padding:8px;font-weight:600;">${r.userLabel}</td>
+                    <td style="padding:8px;">${(r.mode || "slurry").toUpperCase()}</td>
+                    <td style="padding:8px;text-align:center;">${r.nitrogen} / ${r.phosphorus} / ${r.potassium}</td>
+                    <td style="padding:8px;text-align:center;">${r.temperature ?? "—"}°C / ${r.humidity ?? "—"}%</td>
+                    <td style="padding:8px;">${r.source || "manual"}</td>
+                  </tr>`).join("")
+                : `<tr><td colspan="6" style="padding:16px;text-align:center;">No readings recorded for selection.</td></tr>`;
+
+            document.getElementById("adminScansGrid").innerHTML = scans.length
+                ? scans.map((s) => `
+                  <div style="padding:10px;background:var(--clr-bg-alt);border-radius:var(--radius-md);border:1px solid var(--clr-border);">
+                    ${s.imageDataUrl ? `<img src="${s.imageDataUrl}" alt="Scan" style="width:100%;height:130px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:8px;" />` : ""}
+                    <div style="font-weight:700;font-size:0.86rem;">${s.userLabel} · ${s.cropName || s.sampleType}</div>
+                    <div style="font-size:0.75rem;color:var(--clr-text-muted);margin-bottom:4px;">${formatTimestamp(s.timestamp)}</div>
+                    <div style="font-size:0.8rem;color:var(--clr-text-secondary);">${(s.aiSummary || "").slice(0, 120)}…</div>
+                  </div>`).join("")
+                : `<p style="color:var(--clr-text-muted);">No image scans uploaded yet.</p>`;
+        }
+
+        function exportUserReadings() {
+            History.exportCSV(_activeReadingsView);
+        }
+
+        async function loadSystemSettings() {
+            const s = await window.FirebaseDB.getSystemSettings();
+            if (!s) return;
+            if (s.weatherProvider) document.getElementById("sysWeatherProvider").value = s.weatherProvider;
+            if (s.aiProvider) document.getElementById("sysAiProvider").value = s.aiProvider;
+            if (s.aiModel) document.getElementById("sysAiModel").value = s.aiModel;
+            if (s.deviceOfflineSec) document.getElementById("sysOfflineSec").value = s.deviceOfflineSec;
+        }
+
+        async function saveSystemSettings() {
+            const res = await window.FirebaseDB.saveSystemSettings({
+                weatherProvider: document.getElementById("sysWeatherProvider").value,
+                aiProvider: document.getElementById("sysAiProvider").value,
+                aiModel: document.getElementById("sysAiModel").value.trim(),
+                deviceOfflineSec: Number(document.getElementById("sysOfflineSec").value) || 45
+            });
+            showToast(res.success ? "System settings saved to Firebase." : "Failed.", res.success ? "success" : "error");
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const ok = await Auth.requireAdmin();
+            if (!ok) return;
+            refreshShellIdentity();
+            loadAllAdminData();
+        });
+    </script>
+</body>
+
+</html>

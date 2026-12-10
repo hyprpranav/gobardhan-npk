@@ -1,200 +1,231 @@
 /**
- * GoBARDHAN NPK — ESP32 Sensor Communication Module
+ * GoBARDHAN — User-Scoped Live Sensor & Telemetry Module
  * ─────────────────────────────────────────────────────────────────────────────
- * Responsible for: handling Web Serial API for NPK sensing and updating state.
+ * Subscribes strictly to the currently logged-in user's Firebase RTDB path:
+ *   users/{uid}/liveSensor
+ * Tracks /activeHardwareSession so any logged-in farmer can link the physical
+ * GoBARDHAN hardware kit to their own account without device ID confusion.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 const Sensor = (() => {
+  let _state = {
+    nitrogen: 0,
+    phosphorus: 0,
+    potassium: 0,
+    temperature: null,
+    humidity: null,
+    sensorConnected: false,
+    dhtConnected: false,
+    wifiConnected: false,
+    esp32Online: false,
+    dataAvailable: false,
+    mode: "slurry",
+    source: "esp32",
+    ip: "Not Connected",
+    firmware: "",
+    timestamp: null,
+    lastSuccess: null,
+    activeKitSession: null,
+    isLinkedToMe: false,
+    errorMessage: ""
+  };
 
-    // ─── State ────────────────────────────────────────────────────────────────
-    let _state = {
-        nitrogen: 0,
-        phosphorus: 0,
-        potassium: 0,
-        sensorConnected: false,
-        wifiConnected: false,
-        ip: "Not Connected (Serial Only)",
-        timestamp: null,
-        lastSuccess: null,
+  let _listeners = new Set();
+  let _liveUnsub = null;
+  let _sessionUnsub = null;
+  let _offlineTimer = null;
+
+  function _emit() {
+    const snap = { ..._state };
+    _listeners.forEach((cb) => {
+      try { cb(snap); } catch (e) { console.error(e); }
+    });
+  }
+
+  function _clampNPK(val) {
+    const num = Number(val);
+    const lim = window.CONFIG?.NPK_LIMITS || { min: 0, max: 9999 };
+    return isFinite(num) && num >= lim.min && num <= lim.max ? Math.round(num) : 0;
+  }
+
+  function _handleLiveNode(live) {
+    if (!live) {
+      _state = {
+        ..._state,
         esp32Online: false,
-        dataAvailable: false,
-        errorMessage: ""
+        errorMessage: "Waiting for ESP32 upload to your account."
+      };
+      _emit();
+      return;
+    }
+
+    const lastSeen = Number(live.timestamp || 0);
+    const threshold = window.CONFIG?.SENSOR?.OFFLINE_TIMEOUT_MS || 45000;
+    const isFresh = lastSeen > 0 && (Date.now() - lastSeen <= threshold);
+
+    _state = {
+      ..._state,
+      nitrogen: _clampNPK(live.nitrogen),
+      phosphorus: _clampNPK(live.phosphorus),
+      potassium: _clampNPK(live.potassium),
+      temperature: live.temperature !== undefined && live.temperature !== null ? Number(live.temperature) : null,
+      humidity: live.humidity !== undefined && live.humidity !== null ? Number(live.humidity) : null,
+      sensorConnected: Boolean(live.sensorConnected),
+      dhtConnected: Boolean(live.dhtConnected),
+      wifiConnected: Boolean(live.wifiConnected),
+      esp32Online: Boolean(live.online && isFresh),
+      dataAvailable: Boolean(live.sensorConnected && live.dataValid),
+      mode: live.mode === "soil" ? "soil" : "slurry",
+      source: "esp32",
+      ip: live.ip || "Firebase Cloud",
+      firmware: live.firmware || "",
+      timestamp: lastSeen || Date.now(),
+      lastSuccess: lastSeen || Date.now(),
+      errorMessage: !live.sensorConnected ? "NPK probe disconnected." : ""
     };
+    _emit();
+  }
 
-    let _onUpdateCb = null;
+  async function bindKitToCurrentUser() {
+    const sess = window.Auth?.getSession?.() || {};
+    if (!sess.uid) return false;
+    return await window.FirebaseDB.claimHardwareSession(sess.uid, sess);
+  }
 
-    // ─── Validation ───────────────────────────────────────────────────────────
-    function _validateNPK(raw) {
-        const n = Number(raw.nitrogen) || Number(raw.n);
-        const p = Number(raw.phosphorus) || Number(raw.p);
-        const k = Number(raw.potassium) || Number(raw.k);
-        const limits = window.CONFIG?.NPK_LIMITS || { min: 0, max: 9999 };
+  async function startPolling(onUpdate) {
+    if (typeof onUpdate === "function") _listeners.add(onUpdate);
 
-        return {
-            nitrogen: (isFinite(n) && n >= limits.min && n <= limits.max) ? n : 0,
-            phosphorus: (isFinite(p) && p >= limits.min && p <= limits.max) ? p : 0,
-            potassium: (isFinite(k) && k >= limits.min && k <= limits.max) ? k : 0
-        };
+    await window.Auth?.init?.();
+    const sess = window.Auth?.getSession?.() || {};
+    if (!sess.uid || !window.FirebaseDB?.isAvailable()) {
+      _emit();
+      return;
     }
 
-    // ─── Demo mode ───────────────────────────────────────────────────────────
-    function _applyDemoData() {
-        const d = window.CONFIG?.DEMO_DATA || {};
-        _state = {
-            ..._state,
-            nitrogen: d.nitrogen ?? 120,
-            phosphorus: d.phosphorus ?? 42,
-            potassium: d.potassium ?? 78,
-            sensorConnected: true,
-            wifiConnected: true,
-            ip: "USB Serial (Demo)",
-            timestamp: Date.now(),
-            lastSuccess: Date.now(),
-            esp32Online: true,
-            dataAvailable: true,
-            errorMessage: ""
-        };
-        if (_onUpdateCb) _onUpdateCb({ ..._state });
-    }
-
-    // ─── USB Serial Port Connectivity ─────────────────────────────────────────
-    let _serialPort = null;
-    let _serialReader = null;
-    let _serialConnected = false;
-
-    async function connectSerial() {
-        if (!('serial' in navigator)) {
-            alert('Your browser does not support Web Serial API. Please use Chrome or Edge.');
-            return;
+    if (!_sessionUnsub) {
+      _sessionUnsub = window.FirebaseDB.subscribeActiveSession((activeSess) => {
+        _state.activeKitSession = activeSess;
+        _state.isLinkedToMe = Boolean(activeSess && activeSess.activeUid === sess.uid);
+        // Auto-link kit on first session if unclaimed and non-admin user logs in
+        if (!activeSess && !window.Auth.isAdmin()) {
+          bindKitToCurrentUser();
         }
+        _emit();
+      });
+    }
 
-        try {
-            // Prompt user to select port
-            _serialPort = await navigator.serial.requestPort();
-            await _serialPort.open({ baudRate: 115200 });
-            _serialConnected = true;
+    if (!_liveUnsub) {
+      _liveUnsub = window.FirebaseDB.subscribeUserLiveSensor(sess.uid, _handleLiveNode);
+    }
 
-            _state = {
+    if (!_offlineTimer) {
+      _offlineTimer = setInterval(() => {
+        const threshold = window.CONFIG?.SENSOR?.OFFLINE_TIMEOUT_MS || 45000;
+        if (_state.esp32Online && _state.lastSuccess && Date.now() - _state.lastSuccess > threshold) {
+          _state.esp32Online = false;
+          _emit();
+        }
+      }, 10000);
+    }
+
+    _emit();
+  }
+
+  function stopPolling(onUpdate) {
+    if (onUpdate) _listeners.delete(onUpdate);
+    if (_listeners.size === 0) {
+      if (_liveUnsub) { _liveUnsub(); _liveUnsub = null; }
+      if (_sessionUnsub) { _sessionUnsub(); _sessionUnsub = null; }
+      if (_offlineTimer) { clearInterval(_offlineTimer); _offlineTimer = null; }
+    }
+  }
+
+  async function connectSerial() {
+    if (!("serial" in navigator)) {
+      alert("Web Serial API requires Chrome or Edge.");
+      return;
+    }
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      const decoder = new TextDecoderStream();
+      port.readable.pipeTo(decoder.writable);
+      const reader = decoder.readable.getReader();
+      let buffer = "";
+      _state.esp32Online = true;
+      _state.ip = "USB Serial";
+      _emit();
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+        for (let line of lines) {
+          line = line.trim();
+          if (!line.startsWith("{")) continue;
+          try {
+            const d = JSON.parse(line);
+            if (d.type === "npk_data") {
+              _state = {
                 ..._state,
+                nitrogen: _clampNPK(d.n),
+                phosphorus: _clampNPK(d.p),
+                potassium: _clampNPK(d.k),
+                temperature: d.dht ? Number(d.temp) : _state.temperature,
+                humidity: d.dht ? Number(d.hum) : _state.humidity,
+                sensorConnected: Boolean(d.sensor),
+                dhtConnected: Boolean(d.dht),
+                wifiConnected: Boolean(d.wifi),
                 esp32Online: true,
-                errorMessage: '',
-                ip: 'USB Serial Connected'
-            };
-            if (_onUpdateCb) _onUpdateCb({ ..._state });
-
-            // Start reading loop
-            _readSerialLoop();
-        } catch (e) {
-            console.error('Serial connection failed:', e);
-            _serialConnected = false;
-        }
-    }
-
-    async function _readSerialLoop() {
-        const textDecoder = new TextDecoderStream();
-        const readableStreamClosed = _serialPort.readable.pipeTo(textDecoder.writable);
-        _serialReader = textDecoder.readable.getReader();
-
-        let buffer = '';
-
-        try {
-            while (true) {
-                const { value, done } = await _serialReader.read();
-                if (done) {
-                    _serialReader.releaseLock();
-                    break;
-                }
-
-                buffer += value;
-                let lines = buffer.split('\n');
-                buffer = lines.pop(); // keep the last incomplete line
-
-                for (let line of lines) {
-                    line = line.trim();
-                    if (!line) continue;
-
-                    try {
-                        const data = JSON.parse(line);
-                        // We only process NPK data messages
-                        if (data.type === 'log') {
-                            console.log('ESP32 Log:', data.message);
-                            continue;
-                        }
-
-                        const validNPK = _validateNPK(data);
-
-                        // Treat the sensor connection valid if ESP returns true for sensor
-                        const isSensorValid = data.sensor || data.sensorConnected === true || data.sensor === 'true';
-
-                        _state = {
-                            ..._state,
-                            nitrogen: validNPK.nitrogen,
-                            phosphorus: validNPK.phosphorus,
-                            potassium: validNPK.potassium,
-                            sensorConnected: isSensorValid,
-                            wifiConnected: false,
-                            ip: 'USB Serial',
-                            timestamp: data.timestamp || Date.now(),
-                            lastSuccess: Date.now(),
-                            esp32Online: true,
-                            dataAvailable: validNPK.nitrogen > 0 || validNPK.phosphorus > 0 || validNPK.potassium > 0,
-                            errorMessage: ''
-                        };
-
-
-                        if (_onUpdateCb) _onUpdateCb({ ..._state });
-                    } catch (e) {
-                        // ignore unparseable lines
-                    }
-                }
+                dataAvailable: Boolean(d.sensor && (d.valid ?? true)),
+                mode: d.mode === "soil" ? "soil" : "slurry",
+                source: "esp32",
+                ip: "USB Serial",
+                timestamp: Date.now(),
+                lastSuccess: Date.now()
+              };
+              _emit();
             }
-        } catch (error) {
-            console.error('Serial read error:', error);
-        } finally {
-            _serialConnected = false;
+          } catch { /* ignore */ }
         }
+      }
+    } catch (e) {
+      console.error("Serial connection error:", e);
     }
+  }
 
-    // ─── Public API ───────────────────────────────────────────────────────────
-    function startPolling(onUpdate) {
-        _onUpdateCb = onUpdate;
+  function setManualData(n, p, k, temp = null, hum = null, mode = "slurry") {
+    _state = {
+      ..._state,
+      nitrogen: _clampNPK(n),
+      phosphorus: _clampNPK(p),
+      potassium: _clampNPK(k),
+      temperature: temp !== null && temp !== "" && isFinite(Number(temp)) ? Number(temp) : _state.temperature,
+      humidity: hum !== null && hum !== "" && isFinite(Number(hum)) ? Number(hum) : _state.humidity,
+      dataAvailable: true,
+      sensorConnected: true,
+      mode: mode === "soil" ? "soil" : "slurry",
+      source: "manual",
+      timestamp: Date.now(),
+      lastSuccess: Date.now(),
+      errorMessage: ""
+    };
+    _emit();
+  }
 
-        if (window.CONFIG?.DEMO_MODE) {
-            _applyDemoData();
-            setInterval(_applyDemoData, 3000);
-            return;
-        }
+  function getState() { return { ..._state }; }
 
-        // No HTTP polling, just initial State push
-        if (_onUpdateCb) _onUpdateCb({ ..._state });
-    }
-
-    function stopPolling() {
-        // Does nothing in serial mode
-    }
-
-    function getState() { return { ..._state }; }
-    function isOnline() { return _state.esp32Online; }
-
-    function setManualData(n, p, k) {
-        const limits = window.CONFIG?.NPK_LIMITS || { min: 0, max: 9999 };
-        const clamp = (v) => {
-            const num = Number(v);
-            return isFinite(num) ? Math.max(limits.min, Math.min(limits.max, num)) : 0;
-        };
-        _state = {
-            ..._state,
-            nitrogen: clamp(n),
-            phosphorus: clamp(p),
-            potassium: clamp(k),
-            dataAvailable: true,
-            timestamp: Date.now()
-        };
-        if (_onUpdateCb) _onUpdateCb({ ..._state });
-    }
-
-    return { startPolling, stopPolling, getState, isOnline, setManualData, connectSerial };
+  return {
+    startPolling,
+    stopPolling,
+    bindKitToCurrentUser,
+    connectSerial,
+    setManualData,
+    getState
+  };
 })();
 
 window.Sensor = Sensor;

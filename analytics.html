@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GoBARDHAN Analytics — Historical NPK, Temperature, Humidity, Soil vs Slurry, Crop-wise & Weather insights." />
+    <title>Analytics — GoBARDHAN</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>📈 <span data-i18n="nav.analytics">Analytics</span></h1>
+                        <p>Historical NPK, Temperature, Humidity, Soil vs Slurry comparisons, and weather context.</p>
+                    </div>
+
+                    <!-- Time Range Filters -->
+                    <div class="card" style="margin-bottom:var(--space-lg);">
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+                            <div class="toggle-group" role="group" aria-label="Time Range">
+                                <button class="toggle-btn active" id="rng7" onclick="setDaysFilter(7)">7 Days</button>
+                                <button class="toggle-btn" id="rng14" onclick="setDaysFilter(14)">14 Days</button>
+                                <button class="toggle-btn" id="rng21" onclick="setDaysFilter(21)">21 Days</button>
+                                <button class="toggle-btn" id="rng30" onclick="setDaysFilter(30)">30 Days</button>
+                                <button class="toggle-btn" id="rngCustom" onclick="toggleCustomRange()">Custom</button>
+                            </div>
+                            <div id="analyticsSummaryCounts" style="font-size:0.84rem;color:var(--clr-text-muted);">Loading records…</div>
+                        </div>
+
+                        <div id="customDateBar" style="display:none;margin-top:var(--space-md);gap:var(--space-sm);flex-wrap:wrap;align-items:flex-end;">
+                            <div class="form-group">
+                                <label class="form-label" for="customFrom">From</label>
+                                <input type="date" id="customFrom" class="form-control" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="customTo">To</label>
+                                <input type="date" id="customTo" class="form-control" />
+                            </div>
+                            <button class="btn btn-primary" onclick="applyCustomRange()">Apply</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary KPI Strip -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--space-md);margin-bottom:var(--space-lg);">
+                        <div class="card"><div class="stat-label">Total Captures</div><div class="stat-value" id="kpiTotal">0</div></div>
+                        <div class="card"><div class="stat-label">Slurry Captures</div><div class="stat-value" id="kpiSlurry">0</div></div>
+                        <div class="card"><div class="stat-label">Soil Captures</div><div class="stat-value" id="kpiSoil">0</div></div>
+                        <div class="card"><div class="stat-label">Avg Temp / Hum</div><div class="stat-value" style="font-size:1.3rem;" id="kpiEnv">—</div></div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="dashboard-grid">
+
+                        <div class="card full-width">
+                            <div class="section-header">
+                                <h2><span class="icon">🧪</span> NPK Trends Over Time</h2>
+                            </div>
+                            <div class="chart-container"><canvas id="chartNPK"></canvas></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🌡️</span> Temperature &amp; Humidity Trends</h2>
+                            </div>
+                            <div class="chart-container"><canvas id="chartEnv"></canvas></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">⚖️</span> Soil vs Slurry Average NPK</h2>
+                            </div>
+                            <div class="chart-container"><canvas id="chartSoilSlurry"></canvas></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🌾</span> Crop-Wise Capture Breakdown</h2>
+                            </div>
+                            <div class="chart-container"><canvas id="chartCrops"></canvas></div>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header">
+                                <h2><span class="icon">🌦️</span> Weather &amp; Soil Nutrient Context</h2>
+                            </div>
+                            <div id="weatherCorrelationBox" style="font-size:0.86rem;color:var(--clr-text-secondary);line-height:1.6;">
+                                Loading weather context…
+                            </div>
+                            <div class="chart-container" style="max-height:200px;margin-top:10px;">
+                                <canvas id="chartWeatherRain"></canvas>
+                            </div>
+                            <div class="alert alert-info" style="margin-top:10px;font-size:0.78rem;">
+                                ℹ️ Weather records are displayed as environmental context alongside soil readings. Do not infer causal nutrient shifts unless directly supported by controlled soil sampling.
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("analytics.html");
+        document.getElementById("topbar").innerHTML = buildTopbar("Analytics");
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("analytics.html");
+        Lang.applyToPage();
+
+        let _all = [];
+        let _charts = {};
+        let _fromTs = Date.now() - 7 * 86400000;
+        let _toTs = Date.now();
+
+        function setDaysFilter(days) {
+            document.getElementById("customDateBar").style.display = "none";
+            ["rng7", "rng14", "rng21", "rng30", "rngCustom"].forEach((id) => document.getElementById(id).classList.remove("active"));
+            document.getElementById(`rng${days}`).classList.add("active");
+            _toTs = Date.now();
+            _fromTs = _toTs - days * 86400000;
+            renderAnalytics();
+        }
+
+        function toggleCustomRange() {
+            ["rng7", "rng14", "rng21", "rng30", "rngCustom"].forEach((id) => document.getElementById(id).classList.remove("active"));
+            document.getElementById("rngCustom").classList.add("active");
+            document.getElementById("customDateBar").style.display = "flex";
+        }
+
+        function applyCustomRange() {
+            const f = document.getElementById("customFrom").value;
+            const t = document.getElementById("customTo").value;
+            if (!f || !t) { showToast("Select both From and To dates.", "warning"); return; }
+            _fromTs = new Date(f).getTime();
+            _toTs = new Date(t + "T23:59:59").getTime();
+            renderAnalytics();
+        }
+
+        function avg(nums) {
+            const valid = nums.filter((x) => typeof x === "number" && isFinite(x));
+            return valid.length ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : 0;
+        }
+
+        function upsertChart(key, canvasId, config) {
+            if (_charts[key]) _charts[key].destroy();
+            const ctx = document.getElementById(canvasId);
+            if (!ctx) return;
+            _charts[key] = new Chart(ctx, config);
+        }
+
+        function renderAnalytics() {
+            const filtered = _all
+                .filter((r) => r.timestamp >= _fromTs && r.timestamp <= _toTs)
+                .sort((a, b) => a.timestamp - b.timestamp);
+
+            const slurry = filtered.filter((r) => (r.mode || "slurry") === "slurry");
+            const soil = filtered.filter((r) => r.mode === "soil");
+            const temps = filtered.map((r) => r.temperature).filter((v) => v !== null && v !== undefined);
+            const hums = filtered.map((r) => r.humidity).filter((v) => v !== null && v !== undefined);
+
+            document.getElementById("analyticsSummaryCounts").textContent = `${filtered.length} readings in selected window`;
+            document.getElementById("kpiTotal").textContent = filtered.length;
+            document.getElementById("kpiSlurry").textContent = slurry.length;
+            document.getElementById("kpiSoil").textContent = soil.length;
+            document.getElementById("kpiEnv").textContent = temps.length ? `${avg(temps)}°C / ${avg(hums)}%` : "—";
+
+            const labels = filtered.map((r) => new Date(r.timestamp).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }));
+
+            upsertChart("npk", "chartNPK", {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        { label: "Nitrogen (N)", data: filtered.map((r) => r.nitrogen), borderColor: "#2196f3", tension: 0.3 },
+                        { label: "Phosphorus (P)", data: filtered.map((r) => r.phosphorus), borderColor: "#ff5722", tension: 0.3 },
+                        { label: "Potassium (K)", data: filtered.map((r) => r.potassium), borderColor: "#9c27b0", tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+
+            upsertChart("env", "chartEnv", {
+                type: "line",
+                data: {
+                    labels,
+                    datasets: [
+                        { label: "Temperature (°C)", data: filtered.map((r) => r.temperature), borderColor: "#f59e0b", tension: 0.3 },
+                        { label: "Humidity (%)", data: filtered.map((r) => r.humidity), borderColor: "#06b6d4", tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true }
+            });
+
+            upsertChart("soilSlurry", "chartSoilSlurry", {
+                type: "bar",
+                data: {
+                    labels: ["Nitrogen", "Phosphorus", "Potassium"],
+                    datasets: [
+                        { label: "Slurry Avg", data: [avg(slurry.map((r) => r.nitrogen)), avg(slurry.map((r) => r.phosphorus)), avg(slurry.map((r) => r.potassium))], backgroundColor: "#1a6b3a" },
+                        { label: "Soil Avg", data: [avg(soil.map((r) => r.nitrogen)), avg(soil.map((r) => r.phosphorus)), avg(soil.map((r) => r.potassium))], backgroundColor: "#f59e0b" }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+
+            const cropCounts = {};
+            filtered.forEach((r) => {
+                const key = r.crop || "Unspecified";
+                cropCounts[key] = (cropCounts[key] || 0) + 1;
+            });
+            upsertChart("crops", "chartCrops", {
+                type: "doughnut",
+                data: {
+                    labels: Object.keys(cropCounts),
+                    datasets: [{ data: Object.values(cropCounts), backgroundColor: ["#1a6b3a", "#2196f3", "#ff5722", "#9c27b0", "#f59e0b", "#64748b"] }]
+                },
+                options: { responsive: true }
+            });
+
+            renderWeatherCorrelation(soil);
+        }
+
+        async function renderWeatherCorrelation(soilReadings) {
+            const box = document.getElementById("weatherCorrelationBox");
+            try {
+                const w = await WeatherService.getWeather();
+                const past = w.daily.slice(0, 14);
+                const totalRain = past.reduce((s, d) => s + (d.rain || 0), 0).toFixed(1);
+                const soilCount = soilReadings.length;
+                const avgSoilN = avg(soilReadings.map((r) => r.nitrogen));
+
+                box.innerHTML = `
+                  <div><strong>Location:</strong> ${w.location.name}</div>
+                  <div><strong>Past 14-Day Rainfall Total:</strong> ${totalRain} mm · <strong>Current:</strong> ${w.current.temperature ?? "—"} °C, ${w.current.humidity ?? "—"}% RH</div>
+                  <div><strong>Soil Readings in Period:</strong> ${soilCount} ${soilCount ? `(Avg N = ${avgSoilN} mg/kg)` : "(No soil captures yet in range)"}</div>`;
+
+                upsertChart("weatherRain", "chartWeatherRain", {
+                    type: "bar",
+                    data: {
+                        labels: past.map((d) => d.date.slice(5)),
+                        datasets: [{ label: "Daily Rainfall (mm)", data: past.map((d) => d.rain), backgroundColor: "#38bdf8" }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+                });
+            } catch {
+                box.textContent = "Weather data unavailable offline.";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await Auth.init();
+            _all = await History.getAll();
+            setDaysFilter(7);
+        });
+    </script>
+</body>
+
+</html>

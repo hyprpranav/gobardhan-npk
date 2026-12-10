@@ -1,393 +1,387 @@
 /**
- * GoBARDHAN NPK — Language / i18n Module
- * Supports: English (en) | Tamil (ta)
+ * GoBARDHAN — Trilingual i18n Manager (English | Tamil | Hindi)
+ * Zero localStorage — language preference is stored inside Firebase user profile.
  */
 
 const TRANSLATIONS = {
+  en: {
+    "app.name": "GoBARDHAN",
+    "app.subtitle": "Smart Slurry & Soil Nutrient Intelligence",
+    "theme.dark": "Dark Mode",
+    "theme.light": "Light Mode",
 
-    en: {
-        // ─── App ─────────────────────────────────────────────
-        "app.name": "GoBARDHAN NPK",
-        "app.subtitle": "Smart Slurry Nutrient Intelligence",
+    // Login & Sign Up
+    "login.title": "Welcome Back",
+    "login.subtitle": "Sign in to your GoBARDHAN account",
+    "login.identifier": "Email ID or Username",
+    "login.identifierPh": "sheikdavood@gmail.com or sheikdavood",
+    "login.username": "Username",
+    "login.fullName": "Full Name",
+    "login.email": "Email ID",
+    "login.immutable": "(Immutable)",
+    "login.phone": "Phone Number",
+    "login.location": "District / Location (Tamil Nadu)",
+    "login.password": "Password",
+    "login.submit": "Sign In",
+    "login.signup": "Sign Up",
+    "login.forgot": "Forgot password?",
+    "login.requestAccess": "Submit Request for Admin Approval",
+    "login.error": "Invalid email/username or password.",
+    "login.enterCreds": "Please enter your Email/Username and password.",
+    "login.regInvalid": "Fill Full Name, Username, valid Email, and Password (min 6 chars).",
+    "login.pendingMsg": "Your request is still pending approval. Please contact the system administrator (Sheik Davood K) to approve your account.",
+    "login.disabledMsg": "Your account has been deactivated. Contact the system administrator.",
+    "login.requestSubmitted": "Signup request submitted! Wait for Admin approval before logging in.",
+    "login.forgotNeedId": "Enter your Email ID or Username above first.",
+    "login.resetSent": "Password reset email sent.",
 
-        // ─── Login ───────────────────────────────────────────
-        "login.title": "Welcome Back",
-        "login.subtitle": "Sign in to your NPK platform",
-        "login.username": "Username",
-        "login.password": "Password",
-        "login.submit": "Sign In",
-        "login.error": "Invalid username or password.",
-        "login.show": "Show",
-        "login.hide": "Hide",
+    // Navigation
+    "nav.dashboard": "Dashboard",
+    "nav.sensors": "Sensor Data",
+    "nav.analytics": "Analytics",
+    "nav.calculate": "Calculate",
+    "nav.recommendations": "Crop Recommendations",
+    "nav.history": "History",
+    "nav.profile": "Profile",
+    "nav.settings": "Settings",
+    "nav.admin": "Admin Panel",
+    "nav.logout": "Logout",
 
-        // ─── Navigation ──────────────────────────────────────
-        "nav.dashboard": "Dashboard",
-        "nav.analyse": "Analyse",
-        "nav.soil": "Soil",
-        "nav.slurry": "Slurry",
-        "nav.compare": "Compare",
-        "nav.cropBook": "Crop Book",
-        "nav.npkCalculator": "NPK Calculator",
-        "nav.npk": "NPK Analysis",
-        "nav.sensors": "Sensors",
-        "nav.recommendations": "Recommendations",
-        "nav.crops": "Crop Models",
-        "nav.store": "Buy Fertilizers",
-        "nav.history": "History",
-        "nav.aiAssistant": "AI Assistant",
-        "nav.profile": "Profile",
-        "nav.settings": "Settings",
-        "nav.logout": "Logout",
+    // Dashboard
+    "dashboard.title": "Dashboard",
+    "dashboard.nitrogen": "Nitrogen",
+    "dashboard.phosphorus": "Phosphorus",
+    "dashboard.potassium": "Potassium",
+    "dashboard.unit": "mg/kg",
+    "dashboard.status.low": "Low",
+    "dashboard.status.optimal": "Optimal",
+    "dashboard.status.high": "High",
+    "dashboard.status.nodata": "No Data",
+    "dashboard.lastUpdate": "Last Sync",
+    "dashboard.selectCrop": "Select crop for reference check",
+    "dashboard.cameraTitle": "Crop & Sample AI Scanner",
+    "dashboard.openCamera": "Open Camera",
+    "dashboard.uploadGallery": "Upload from Gallery",
+    "dashboard.captureBtn": "Capture Reading",
+    "dashboard.calcBtn": "Calculate & Compare",
+    "dashboard.bindKit": "Connect Kit to My Account",
 
-        "analysis.title": "What would you like to analyse?",
+    // Connection
+    "conn.connected": "Connected",
+    "conn.notConnected": "Not Connected",
+    "conn.offline": "Offline",
+    "conn.live": "Live Data",
+    "conn.waiting": "Waiting…",
+    "conn.noData": "No Data",
+    "conn.esp32": "ESP32",
+    "conn.wifi": "Wi-Fi",
+    "conn.sensor": "NPK Probe",
 
-        "analysis.soil.title": "Soil Analysis",
-        "analysis.slurry.title": "Slurry Analysis",
-        "analysis.compare.title": "Soil + Slurry Compare",
-        "nav.cropBook.title": "Crop Book",
-        "nav.npkCalculator.title": "NPK Calculator",
-        "nav.aiAssistant.title": "AI Assistant",
+    // Manual & Sensor
+    "manual.title": "Manual NPK Entry",
+    "manual.nitrogen": "Nitrogen (N) mg/kg",
+    "manual.phosphorus": "Phosphorus (P) mg/kg",
+    "manual.potassium": "Potassium (K) mg/kg",
+    "manual.analyse": "Analyse NPK",
+    "manual.clear": "Clear",
+    "manual.error.empty": "Please enter all three NPK values.",
+    "manual.error.invalid": "Please enter valid numbers (0–9999).",
+    "manual.mode": "Manual Entry",
+    "manual.auto": "Live Sensor",
+    "sensor.title": "Sensor Data",
 
-        "analysis.soil": "Soil",
-        "analysis.slurry": "Slurry",
-        "analysis.compare": "Soil + Slurry",
-        "analysis.quick": "Quick Analysis",
-        "analysis.weather": "Weather Insights",
-        "analysis.ai": "AI Assistant",
+    // Recommendations & Calculate
+    "rec.title": "Crop Recommendations",
+    "rec.selectCrop": "Select Crop",
+    "rec.selectSoil": "Select Soil Type",
+    "rec.selectStage": "Select Growth Stage",
+    "rec.analyse": "Get Recommendation",
+    "rec.disclaimer": "Indicative reference comparison only. Always verify with a certified soil laboratory before field application.",
 
-        // ─── Dashboard ───────────────────────────────────────
-        "dashboard.title": "Dashboard",
-        "dashboard.nitrogen": "Nitrogen",
-        "dashboard.phosphorus": "Phosphorus",
-        "dashboard.potassium": "Potassium",
-        "dashboard.unit": "mg/kg",
-        "dashboard.status.low": "Low",
-        "dashboard.status.optimal": "Optimal",
-        "dashboard.status.high": "High",
-        "dashboard.status.nodata": "No Data",
-        "dashboard.lastUpdate": "Last Update",
-        "dashboard.selectCrop": "Select crop for analysis",
+    // History, Profile, Settings
+    "history.title": "Reading History",
+    "profile.title": "Profile",
+    "profile.language": "Language",
+    "profile.logout": "Logout",
+    "settings.title": "Settings",
+    "settings.language": "Language",
+    "settings.save": "Save Settings",
+    "settings.reset": "Reset",
 
-        // ─── Connection ──────────────────────────────────────
-        "conn.connected": "Connected",
-        "conn.notConnected": "Not Connected",
-        "conn.offline": "Offline",
-        "conn.live": "Live Data",
-        "conn.waiting": "Waiting for data…",
-        "conn.noData": "No Data Found",
-        "conn.12v": "12V Supply Required",
-        "conn.esp32": "ESP32",
-        "conn.wifi": "Wi-Fi",
-        "conn.sensor": "Sensor",
-        "conn.ip": "IP",
-        "conn.lastSeen": "Last Seen",
+    "common.loading": "Loading…",
+    "common.demo": "Demo",
+    "common.noReading": "Waiting for sensor or manual NPK reading."
+  },
 
-        // ─── Manual Entry ────────────────────────────────────
-        "manual.title": "Manual NPK Entry",
-        "manual.nitrogen": "Nitrogen (N) mg/kg",
-        "manual.phosphorus": "Phosphorus (P) mg/kg",
-        "manual.potassium": "Potassium (K) mg/kg",
-        "manual.analyse": "Analyse NPK",
-        "manual.save": "Save Reading",
-        "manual.clear": "Clear",
-        "manual.error.empty": "Please enter all three NPK values.",
-        "manual.error.invalid": "Please enter valid numbers (0–9999).",
-        "manual.mode": "Manual Entry",
-        "manual.auto": "Live Sensor",
+  ta: {
+    "app.name": "கோபர்தன்",
+    "app.subtitle": "சாணி & மண் சத்து நுண்ணறிவு தளம்",
+    "theme.dark": "இருண்ட தோற்றம்",
+    "theme.light": "வெளிச்ச தோற்றம்",
 
-        // ─── Sensor ──────────────────────────────────────────
-        "sensor.title": "Sensor Status",
-        "sensor.reading": "Reading Sensor…",
-        "sensor.noData": "No NPK data received",
-        "sensor.12v": "NPK Sensor Requires 12V Supply",
-        "sensor.poll": "Polling Interval",
-        "sensor.ip": "ESP32 IP Address",
+    // Login & Sign Up
+    "login.title": "நல்வரவு",
+    "login.subtitle": "உங்கள் கோபர்தன் கணக்கில் உள்நுழைக",
+    "login.identifier": "மின்னஞ்சல் அல்லது பயனர் பெயர்",
+    "login.identifierPh": "sheikdavood@gmail.com அல்லது sheikdavood",
+    "login.username": "பயனர் பெயர்",
+    "login.fullName": "முழுப் பெயர்",
+    "login.email": "மின்னஞ்சல் முகவரி",
+    "login.immutable": "(மாற்ற முடியாது)",
+    "login.phone": "தொலைபேசி எண்",
+    "login.location": "மாவட்டம் / இடம் (தமிழ்நாடு)",
+    "login.password": "கடவுச்சொல்",
+    "login.submit": "உள்நுழை",
+    "login.signup": "புதிய கணக்கு",
+    "login.forgot": "கடவுச்சொல் மறந்ததா?",
+    "login.requestAccess": "நிர்வாக அனுமதிக்கு விண்ணப்பி",
+    "login.error": "தவறான மின்னஞ்சல்/பயனர் பெயர் அல்லது கடவுச்சொல்.",
+    "login.enterCreds": "மின்னஞ்சல்/பயனர் பெயர் மற்றும் கடவுச்சொல்லை உள்ளிடவும்.",
+    "login.regInvalid": "முழுப் பெயர், பயனர் பெயர், மின்னஞ்சல் மற்றும் 6 எழுத்து கடவுச்சொல் தேவை.",
+    "login.pendingMsg": "உங்கள் விண்ணப்பம் இன்னும் நிலுவையில் உள்ளது. கணக்கை அங்கீகரிக்க நிர்வாகியை (Sheik Davood K) தொடர்பு கொள்ளவும்.",
+    "login.disabledMsg": "உங்கள் கணக்கு முடக்கப்பட்டுள்ளது. நிர்வாகியை தொடர்பு கொள்ளவும்.",
+    "login.requestSubmitted": "விண்ணப்பம் அனுப்பப்பட்டது! நிர்வாகி அனுமதித்த பிறகு உள்நுழையலாம்.",
+    "login.forgotNeedId": "முதலில் உங்கள் மின்னஞ்சல் அல்லது பயனர் பெயரை உள்ளிடவும்.",
+    "login.resetSent": "கடவுச்சொல் மீட்டமைப்பு மின்னஞ்சல் அனுப்பப்பட்டது.",
 
-        // ─── Recommendations ─────────────────────────────────
-        "rec.title": "Slurry Nutrient Recommendation",
-        "rec.selectCrop": "Select Crop",
-        "rec.selectSoil": "Select Soil Type",
-        "rec.selectStage": "Select Growth Stage",
-        "rec.analyse": "Get Recommendation",
-        "rec.currentNPK": "Current Slurry NPK",
-        "rec.nutrientStatus": "Nutrient Status",
-        "rec.enrichment": "Potential Enrichment",
-        "rec.confidence": "Recommendation Confidence",
-        "rec.source": "Reference Source",
-        "rec.disclaimer": "Recommendation is based on available NPK readings and reference crop nutrient requirements. Soil-test-based recommendations should be preferred before field application.",
-        "rec.validate": "Validate fertilizer compatibility, dose and soil requirement with a qualified agricultural expert or soil test before application.",
-        "rec.noData": "Select a crop and enter NPK values to see recommendations.",
-        "rec.low": "appears low for this crop reference.",
-        "rec.adequate": "is adequate for this crop.",
-        "rec.high": "appears high for this crop.",
-        "rec.consider": "Consider evaluating a",
-        "rec.source.label": "source.",
-        "rec.ruleEngine": "Reference-Based Rule Analysis",
-        "rec.aiNotTrained": "AI Model: Not Yet Trained",
+    // Navigation
+    "nav.dashboard": "முகப்பு",
+    "nav.sensors": "உணர்வி தரவு",
+    "nav.analytics": "பகுப்பாய்வு",
+    "nav.calculate": "கணக்கீடு",
+    "nav.recommendations": "பயிர் பரிந்துரை",
+    "nav.history": "வரலாறு",
+    "nav.profile": "சுயவிவரம்",
+    "nav.settings": "அமைப்புகள்",
+    "nav.admin": "நிர்வாகப் பலகை",
+    "nav.logout": "வெளியேறு",
 
-        // ─── History ─────────────────────────────────────────
-        "history.title": "Reading History",
-        "history.date": "Date",
-        "history.time": "Time",
-        "history.nitrogen": "N",
-        "history.phosphorus": "P",
-        "history.potassium": "K",
-        "history.crop": "Crop",
-        "history.method": "Method",
-        "history.status": "Status",
-        "history.noData": "No readings recorded yet.",
-        "history.export": "Export CSV",
-        "history.delete": "Delete",
-        "history.filter": "Filter",
-        "history.sensor": "Sensor",
-        "history.manual": "Manual",
+    // Dashboard
+    "dashboard.title": "முகப்புப் பலகை",
+    "dashboard.nitrogen": "நைட்ரஜன் (N)",
+    "dashboard.phosphorus": "பாஸ்பரஸ் (P)",
+    "dashboard.potassium": "பொட்டாசியம் (K)",
+    "dashboard.unit": "mg/kg",
+    "dashboard.status.low": "குறைவு",
+    "dashboard.status.optimal": "சரியான அளவு",
+    "dashboard.status.high": "அதிகம்",
+    "dashboard.status.nodata": "தரவு இல்லை",
+    "dashboard.lastUpdate": "கடைசி ஒத்திசைவு",
+    "dashboard.selectCrop": "ஒப்பீட்டிற்கு பயிரைத் தேர்வு செய்யவும்",
+    "dashboard.cameraTitle": "பயிர் & மாதிரி AI கேமரா ஸ்கேனர்",
+    "dashboard.openCamera": "கேமரா திற",
+    "dashboard.uploadGallery": "கேலரியிலிருந்து பதிவேற்று",
+    "dashboard.captureBtn": "அளவீடு பதிவு செய்",
+    "dashboard.calcBtn": "ஒப்பிட்டு கணக்கிடு",
+    "dashboard.bindKit": "கருவியை என் கணக்கில் இணை",
 
-        // ─── Profile ─────────────────────────────────────────
-        "profile.title": "Profile",
-        "profile.username": "Username",
-        "profile.role": "Role",
-        "profile.device": "Device",
-        "profile.language": "Language",
-        "profile.logout": "Logout",
+    // Connection
+    "conn.connected": "இணைக்கப்பட்டது",
+    "conn.notConnected": "இணைக்கப்படவில்லை",
+    "conn.offline": "ஆஃப்லைன்",
+    "conn.live": "நேரடி தரவு",
+    "conn.waiting": "காத்திருக்கிறது…",
+    "conn.noData": "தரவு இல்லை",
+    "conn.esp32": "ESP32",
+    "conn.wifi": "வைஃபை",
+    "conn.sensor": "NPK உணர்வி",
 
-        // ─── Settings ────────────────────────────────────────
-        "settings.title": "Settings",
-        "settings.esp32ip": "ESP32 IP Address",
-        "settings.pollInterval": "Polling Interval (ms)",
-        "settings.demoMode": "Demo Mode",
-        "settings.firebase": "Firebase",
-        "settings.language": "Language",
-        "settings.save": "Save Settings",
-        "settings.reset": "Reset to Defaults",
-        "settings.saved": "Settings saved.",
+    // Manual & Sensor
+    "manual.title": "கைமுறை NPK உள்ளீடு",
+    "manual.nitrogen": "நைட்ரஜன் (N) mg/kg",
+    "manual.phosphorus": "பாஸ்பரஸ் (P) mg/kg",
+    "manual.potassium": "பொட்டாசியம் (K) mg/kg",
+    "manual.analyse": "NPK பகுப்பாய்வு",
+    "manual.clear": "அழி",
+    "manual.error.empty": "மூன்று NPK மதிப்புகளையும் உள்ளிடவும்.",
+    "manual.error.invalid": "சரியான எண்களை உள்ளிடவும் (0–9999).",
+    "manual.mode": "கைமுறை உள்ளீடு",
+    "manual.auto": "நேரடி உணர்வி",
+    "sensor.title": "உணர்வி தரவு",
 
-        // ─── Common ──────────────────────────────────────────
-        "common.loading": "Loading…",
-        "common.retry": "Retry",
-        "common.cancel": "Cancel",
-        "common.save": "Save",
-        "common.close": "Close",
-        "common.demo": "Demo Mode",
-        "common.cloudUnavailable": "Cloud storage unavailable. Data saved locally.",
-        "common.noReading": "No NPK reading yet.",
-        "common.readSensor": "Read Sensor",
-        "common.enterManually": "Enter Manually",
-        "common.noCrop": "Select a crop to see nutrient recommendations.",
-    },
+    // Recommendations & Calculate
+    "rec.title": "பயிர் பரிந்துரைகள்",
+    "rec.selectCrop": "பயிர் தேர்வு",
+    "rec.selectSoil": "மண் வகை",
+    "rec.selectStage": "வளர்ச்சி நிலை",
+    "rec.analyse": "பரிந்துரை பெறு",
+    "rec.disclaimer": "இது வழிகாட்டி ஒப்பீடு மட்டுமே. வயல் பயன்பாட்டிற்கு முன் மண் பரிசோதனை ஆய்வகத்தில் உறுதிப்படுத்தவும்.",
 
-    ta: {
-        // ─── App ─────────────────────────────────────────────
-        "app.name": "கோபர்தன் NPK",
-        "app.subtitle": "சாணி சத்து நுண்ணறிவு மேடை",
+    // History, Profile, Settings
+    "history.title": "பதிவு வரலாறு",
+    "profile.title": "சுயவிவரம்",
+    "profile.language": "மொழி",
+    "profile.logout": "வெளியேறு",
+    "settings.title": "அமைப்புகள்",
+    "settings.language": "மொழி",
+    "settings.save": "சேமி",
+    "settings.reset": "மீட்டமை",
 
-        // ─── Login ───────────────────────────────────────────
-        "login.title": "வரவேற்கிறோம்",
-        "login.subtitle": "உங்கள் NPK மேடையில் உள்நுழைக",
-        "login.username": "பயனர் பெயர்",
-        "login.password": "கடவுச்சொல்",
-        "login.submit": "உள்நுழை",
-        "login.error": "தவறான பயனர் பெயர் அல்லது கடவுச்சொல்.",
-        "login.show": "காட்டு",
-        "login.hide": "மறை",
+    "common.loading": "ஏற்றுகிறது…",
+    "common.demo": "மாதிரி",
+    "common.noReading": "உணர்வி அல்லது கைமுறை NPK அளவீட்டிற்காக காத்திருக்கிறது."
+  },
 
-        // ─── Navigation ──────────────────────────────────────
-        "nav.dashboard": "டாஷ்போர்டு",
-        "nav.analyse": "பகுப்பாய்வு",
-        "nav.soil": "மண்",
-        "nav.slurry": "சாணி",
-        "nav.compare": "ஒப்பீடு",
-        "nav.cropBook": "பயிர் புத்தகம்",
-        "nav.npkCalculator": "NPK கால்குலேட்டர்",
-        "nav.npk": "NPK பகுப்பாய்வு",
-        "nav.sensors": "உணர்விகள்",
-        "nav.recommendations": "பரிந்துரைகள்",
-        "nav.crops": "பயிர்கள் (Crops)",
-        "nav.store": "உரங்கள் வாங்க (Buy Form)",
-        "nav.history": "வரலாறு",
-        "nav.aiAssistant": "AI உதவியாளர்",
-        "nav.profile": "சுயவிவரம்",
-        "nav.settings": "அமைப்புகள்",
-        "nav.logout": "வெளியேறு",
+  hi: {
+    "app.name": "गोबर्धन",
+    "app.subtitle": "स्मार्ट स्लरी और मिट्टी पोषक तत्व मंच",
+    "theme.dark": "डार्क मोड",
+    "theme.light": "लाइट मोड",
 
-        "analysis.title": "எதை பகுப்பாய்வு செய்ய விரும்புகிறீர்கள்?",
+    // Login & Sign Up
+    "login.title": "वापस स्वागत है",
+    "login.subtitle": "अपने गोबर्धन खाते में साइन इन करें",
+    "login.identifier": "ईमेल आईडी या यूज़रनेम",
+    "login.identifierPh": "sheikdavood@gmail.com या sheikdavood",
+    "login.username": "यूज़रनेम",
+    "login.fullName": "पूरा नाम",
+    "login.email": "ईमेल आईडी",
+    "login.immutable": "(बदला नहीं जा सकता)",
+    "login.phone": "फ़ोन नंबर",
+    "login.location": "ज़िला / स्थान",
+    "login.password": "पासवर्ड",
+    "login.submit": "लॉग इन करें",
+    "login.signup": "नया खाता",
+    "login.forgot": "पासवर्ड भूल गए?",
+    "login.requestAccess": "एडमिन स्वीकृति के लिए अनुरोध भेजें",
+    "login.error": "अमान्य ईमेल/यूज़रनेम या पासवर्ड।",
+    "login.enterCreds": "कृपया ईमेल/यूज़रनेम और पासवर्ड दर्ज करें।",
+    "login.regInvalid": "पूरा नाम, यूज़रनेम, वैध ईमेल और कम से कम 6 अक्षरों का पासवर्ड भरें।",
+    "login.pendingMsg": "आपका अनुरोध अभी स्वीकृति के लिए लंबित है। कृपया एडमिन (Sheik Davood K) से संपर्क करें।",
+    "login.disabledMsg": "आपका खाता निष्क्रिय कर दिया गया है। एडमिन से संपर्क करें।",
+    "login.requestSubmitted": "अनुरोध भेजा गया! लॉग इन करने से पहले एडमिन की स्वीकृति की प्रतीक्षा करें।",
+    "login.forgotNeedId": "पहले ऊपर अपना ईमेल या यूज़रनेम दर्ज करें।",
+    "login.resetSent": "पासवर्ड रीसेट ईमेल भेजा गया।",
 
-        "analysis.soil.title": "மண் பகுப்பாய்வு",
-        "analysis.slurry.title": "சாணி பகுப்பாய்வு",
-        "analysis.compare.title": "மண் + சாணி ஒப்பீடு",
-        "nav.cropBook.title": "பயிர் புத்தகம்",
-        "nav.npkCalculator.title": "NPK கால்குலேட்டர்",
-        "nav.aiAssistant.title": "AI உதவியாளர்",
+    // Navigation
+    "nav.dashboard": "डैशबोर्ड",
+    "nav.sensors": "सेंसर डेटा",
+    "nav.analytics": "विश्लेषण",
+    "nav.calculate": "गणना करें",
+    "nav.recommendations": "फसल सुझाव",
+    "nav.history": "इतिहास",
+    "nav.profile": "प्रोफ़ाइल",
+    "nav.settings": "सेटिंग्स",
+    "nav.admin": "एडमिन पैनल",
+    "nav.logout": "लॉग आउट",
 
-        "analysis.soil": "மண்",
-        "analysis.slurry": "சாணி",
-        "analysis.compare": "மண் + சாணி",
-        "analysis.quick": "விரைவான பகுப்பாய்வு",
-        "analysis.weather": "வானிலை நுண்ணறிவு",
-        "analysis.ai": "AI உதவியாளர்",
+    // Dashboard
+    "dashboard.title": "डैशबोर्ड",
+    "dashboard.nitrogen": "नाइट्रोजन (N)",
+    "dashboard.phosphorus": "फॉस्फोरस (P)",
+    "dashboard.potassium": "पोटाशियम (K)",
+    "dashboard.unit": "mg/kg",
+    "dashboard.status.low": "कम",
+    "dashboard.status.optimal": "उचित",
+    "dashboard.status.high": "अधिक",
+    "dashboard.status.nodata": "डेटा नहीं",
+    "dashboard.lastUpdate": "अंतिम सिंक",
+    "dashboard.selectCrop": "तुलना के लिए फसल चुनें",
+    "dashboard.cameraTitle": "फसल और नमूना AI कैमरा स्कैनर",
+    "dashboard.openCamera": "कैमरा खोलें",
+    "dashboard.uploadGallery": "गैलरी से अपलोड करें",
+    "dashboard.captureBtn": "रीडिंग सेव करें",
+    "dashboard.calcBtn": "तुलना व गणना करें",
+    "dashboard.bindKit": "किट को मेरे खाते से जोड़ें",
 
-        // ─── Dashboard ───────────────────────────────────────
-        "dashboard.title": "டாஷ்போர்டு",
-        "dashboard.nitrogen": "நைட்ரஜன்",
-        "dashboard.phosphorus": "பாஸ்பரஸ்",
-        "dashboard.potassium": "பொட்டாசியம்",
-        "dashboard.unit": "mg/kg",
-        "dashboard.status.low": "குறைவு",
-        "dashboard.status.optimal": "சரியான அளவு",
-        "dashboard.status.high": "அதிகம்",
-        "dashboard.status.nodata": "தரவு இல்லை",
-        "dashboard.lastUpdate": "கடைசி புதுப்பிப்பு",
-        "dashboard.selectCrop": "பகுப்பாய்விற்கு பயிர் தேர்வு செய்க",
+    // Connection
+    "conn.connected": "जुड़ा हुआ",
+    "conn.notConnected": "नहीं जुड़ा",
+    "conn.offline": "ऑफ़लाइन",
+    "conn.live": "लाइव डेटा",
+    "conn.waiting": "प्रतीक्षा…",
+    "conn.noData": "डेटा नहीं",
+    "conn.esp32": "ESP32",
+    "conn.wifi": "वाई-फ़ाई",
+    "conn.sensor": "NPK सेंसर",
 
-        // ─── Connection ──────────────────────────────────────
-        "conn.connected": "இணைக்கப்பட்டது",
-        "conn.notConnected": "இணைக்கப்படவில்லை",
-        "conn.offline": "ஆஃப்லைன்",
-        "conn.live": "நேரடி தரவு",
-        "conn.waiting": "தரவிற்காக காத்திருக்கிறது…",
-        "conn.noData": "தரவு கிடைக்கவில்லை",
-        "conn.12v": "12V மின்சாரம் தேவை",
-        "conn.esp32": "ESP32",
-        "conn.wifi": "வைஃபை",
-        "conn.sensor": "உணர்வி",
-        "conn.ip": "IP முகவரி",
-        "conn.lastSeen": "கடைசியாக பார்த்தது",
+    // Manual & Sensor
+    "manual.title": "मैन्युअल NPK प्रविष्टि",
+    "manual.nitrogen": "नाइट्रोजन (N) mg/kg",
+    "manual.phosphorus": "फॉस्फोरस (P) mg/kg",
+    "manual.potassium": "पोटाशियम (K) mg/kg",
+    "manual.analyse": "NPK विश्लेषण",
+    "manual.clear": "साफ़ करें",
+    "manual.error.empty": "तीनों NPK मान दर्ज करें।",
+    "manual.error.invalid": "सही संख्या दर्ज करें (0–9999)।",
+    "manual.mode": "मैन्युअल",
+    "manual.auto": "लाइव सेंसर",
+    "sensor.title": "सेंसर डेटा",
 
-        // ─── Manual Entry ────────────────────────────────────
-        "manual.title": "கைமுறை NPK உள்ளீடு",
-        "manual.nitrogen": "நைட்ரஜன் (N) mg/kg",
-        "manual.phosphorus": "பாஸ்பரஸ் (P) mg/kg",
-        "manual.potassium": "பொட்டாசியம் (K) mg/kg",
-        "manual.analyse": "NPK பகுப்பாய்வு செய்",
-        "manual.save": "பதிவு சேமி",
-        "manual.clear": "அழி",
-        "manual.error.empty": "மூன்று NPK மதிப்புகளையும் உள்ளிடவும்.",
-        "manual.error.invalid": "சரியான எண்களை உள்ளிடவும் (0–9999).",
-        "manual.mode": "கைமுறை உள்ளீடு",
-        "manual.auto": "நேரடி உணர்வி",
+    // Recommendations & Calculate
+    "rec.title": "फसल सुझाव",
+    "rec.selectCrop": "फसल चुनें",
+    "rec.selectSoil": "मिट्टी का प्रकार",
+    "rec.selectStage": "विकास चरण",
+    "rec.analyse": "सुझाव प्राप्त करें",
+    "rec.disclaimer": "यह केवल संकेतक तुलना है। खेत में उपयोग से पहले प्रमाणित मिट्टी प्रयोगशाला से जांच अवश्य कराएं।",
 
-        // ─── Sensor ──────────────────────────────────────────
-        "sensor.title": "உணர்வி நிலை",
-        "sensor.reading": "உணர்வி படிக்கிறது…",
-        "sensor.noData": "NPK தரவு கிடைக்கவில்லை",
-        "sensor.12v": "NPK உணர்விக்கு 12V மின்சாரம் தேவை",
-        "sensor.poll": "கேட்கும் இடைவெளி",
-        "sensor.ip": "ESP32 IP முகவரி",
+    // History, Profile, Settings
+    "history.title": "रीडिंग इतिहास",
+    "profile.title": "प्रोफ़ाइल",
+    "profile.language": "भाषा",
+    "profile.logout": "लॉग आउट",
+    "settings.title": "सेटिंग्स",
+    "settings.language": "भाषा",
+    "settings.save": "सेव करें",
+    "settings.reset": "रीसेट करें",
 
-        // ─── Recommendations ─────────────────────────────────
-        "rec.title": "சாணி சத்து பரிந்துரை",
-        "rec.selectCrop": "பயிர் தேர்வு",
-        "rec.selectSoil": "மண் வகை தேர்வு",
-        "rec.selectStage": "வளர்ச்சி நிலை தேர்வு",
-        "rec.analyse": "பரிந்துரை பெறு",
-        "rec.currentNPK": "தற்போதைய சாணி NPK",
-        "rec.nutrientStatus": "சத்து நிலை",
-        "rec.enrichment": "சாத்தியமான வளப்படுத்தல்",
-        "rec.confidence": "பரிந்துரை நம்பகத்தன்மை",
-        "rec.source": "குறிப்பு ஆதாரம்",
-        "rec.disclaimer": "பரிந்துரை கிடைக்கும் NPK அளவீடுகள் மற்றும் பயிர் சத்து தேவைகளின் அடிப்படையில் அமைந்தது. வயல் பயன்பாட்டிற்கு முன் மண் பரிசோதனை அடிப்படையிலான பரிந்துரைகளை விரும்புங்கள்.",
-        "rec.validate": "உரம் இணக்கம், அளவு மற்றும் மண் தேவையை தகுதிவாய்ந்த வேளாண் நிபுணர் அல்லது மண் பரிசோதனையுடன் சரிபார்க்கவும்.",
-        "rec.noData": "பரிந்துரைகளை காண பயிர் தேர்வு செய்து NPK மதிப்புகளை உள்ளிடவும்.",
-        "rec.low": "இந்த பயிர் குறிப்பிற்கு குறைவாக உள்ளது.",
-        "rec.adequate": "இந்த பயிருக்கு போதுமான அளவில் உள்ளது.",
-        "rec.high": "இந்த பயிர் குறிப்பிற்கு அதிகமாக உள்ளது.",
-        "rec.consider": "ஒரு",
-        "rec.source.label": "ஆதாரத்தை மதிப்பீடு செய்யுங்கள்.",
-        "rec.ruleEngine": "குறிப்பு அடிப்படையிலான விதி பகுப்பாய்வு",
-        "rec.aiNotTrained": "AI மாதிரி: இன்னும் பயிற்சி பெறவில்லை",
-
-        // ─── History ─────────────────────────────────────────
-        "history.title": "பதிவு வரலாறு",
-        "history.date": "தேதி",
-        "history.time": "நேரம்",
-        "history.nitrogen": "N",
-        "history.phosphorus": "P",
-        "history.potassium": "K",
-        "history.crop": "பயிர்",
-        "history.method": "முறை",
-        "history.status": "நிலை",
-        "history.noData": "இதுவரை பதிவுகள் இல்லை.",
-        "history.export": "CSV ஏற்றுமதி",
-        "history.delete": "நீக்கு",
-        "history.filter": "வடிகட்டு",
-        "history.sensor": "உணர்வி",
-        "history.manual": "கைமுறை",
-
-        // ─── Profile ─────────────────────────────────────────
-        "profile.title": "சுயவிவரம்",
-        "profile.username": "பயனர் பெயர்",
-        "profile.role": "பங்கு",
-        "profile.device": "சாதனம்",
-        "profile.language": "மொழி",
-        "profile.logout": "வெளியேறு",
-
-        // ─── Settings ────────────────────────────────────────
-        "settings.title": "அமைப்புகள்",
-        "settings.esp32ip": "ESP32 IP முகவரி",
-        "settings.pollInterval": "கேட்கும் இடைவெளி (ms)",
-        "settings.demoMode": "டெமோ பயன்முறை",
-        "settings.firebase": "Firebase",
-        "settings.language": "மொழி",
-        "settings.save": "அமைப்புகள் சேமி",
-        "settings.reset": "இயல்பு நிலைக்கு மீட்டமை",
-        "settings.saved": "அமைப்புகள் சேமிக்கப்பட்டன.",
-
-        // ─── Common ──────────────────────────────────────────
-        "common.loading": "ஏற்றுகிறது…",
-        "common.retry": "மீண்டும் முயல்",
-        "common.cancel": "ரத்து",
-        "common.save": "சேமி",
-        "common.close": "மூடு",
-        "common.demo": "டெமோ பயன்முறை",
-        "common.cloudUnavailable": "கிளவுட் சேமிப்பு கிடைக்கவில்லை. தரவு உள்ளூரில் சேமிக்கப்பட்டது.",
-        "common.noReading": "இன்னும் NPK அளவீடு இல்லை.",
-        "common.readSensor": "உணர்வி படி",
-        "common.enterManually": "கைமுறையாக உள்ளிடு",
-        "common.noCrop": "சத்து பரிந்துரைகளைக் காண பயிர் தேர்வு செய்க.",
-    }
+    "common.loading": "लोड हो रहा है…",
+    "common.demo": "डेमो",
+    "common.noReading": "सेंसर या मैन्युअल NPK डेटा की प्रतीक्षा है।"
+  }
 };
 
-// ─── Language Manager ─────────────────────────────────────────────────────────
 const Lang = (() => {
-    let _current = localStorage.getItem("gobardhan_lang") || (window.CONFIG?.DEFAULT_LANGUAGE ?? "en");
+  let _current = window.CONFIG?.DEFAULT_LANGUAGE || "en";
+  const _listeners = new Set();
 
-    function t(key) {
-        const dict = TRANSLATIONS[_current] || TRANSLATIONS["en"];
-        return dict[key] || TRANSLATIONS["en"][key] || key;
+  function t(key) {
+    const dict = TRANSLATIONS[_current] || TRANSLATIONS.en;
+    return dict[key] || TRANSLATIONS.en[key] || key;
+  }
+
+  function setLanguage(code, persistToFirebase = true) {
+    if (!TRANSLATIONS[code]) return;
+    _current = code;
+    applyToPage();
+    _listeners.forEach((cb) => {
+      try { cb(_current); } catch { /* ignore */ }
+    });
+    if (persistToFirebase && window.Auth?.isLoggedIn?.()) {
+      window.Auth.updateProfile({ language: code }).catch(() => {});
     }
+  }
 
-    function setLanguage(code) {
-        if (!TRANSLATIONS[code]) return;
-        _current = code;
-        localStorage.setItem("gobardhan_lang", code);
-        applyToPage();
-    }
+  function getCurrent() { return _current; }
 
-    function getCurrent() { return _current; }
+  function onChange(cb) {
+    if (typeof cb === "function") _listeners.add(cb);
+  }
 
-    function applyToPage() {
-        document.querySelectorAll("[data-i18n]").forEach(el => {
-            const key = el.getAttribute("data-i18n");
-            if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-                el.placeholder = t(key);
-            } else {
-                el.textContent = t(key);
-            }
-        });
-        document.querySelectorAll("[data-i18n-title]").forEach(el => {
-            el.title = t(el.getAttribute("data-i18n-title"));
-        });
-        // Update html lang attribute
-        document.documentElement.lang = _current === "ta" ? "ta" : "en";
-    }
+  function applyToPage() {
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+        el.placeholder = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+      el.placeholder = t(el.getAttribute("data-i18n-ph"));
+    });
+    document.documentElement.lang = _current;
+  }
 
-    // Auto-apply on DOM ready
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", applyToPage);
-    } else {
-        setTimeout(applyToPage, 0);
-    }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyToPage);
+  } else {
+    setTimeout(applyToPage, 0);
+  }
 
-    return { t, setLanguage, getCurrent, applyToPage };
+  return { t, setLanguage, getCurrent, onChange, applyToPage };
 })();
 
 window.Lang = Lang;

@@ -1,65 +1,119 @@
-// js/aiService.js
-
 /**
- * AI Service for GoBARDHAN NPK using Google Gemini API
+ * GoBARDHAN — Modular Multimodal AI Service (Text + Camera/Gallery Image)
+ * ─────────────────────────────────────────────────────────────────────────────
+ * Sends Soil/Slurry NPK, Crop, Tamil Nadu Region, Weather, and optional
+ * compressed Camera/Gallery images to the secure Gemini Cloud Function proxy.
+ * Never invents calibrated ML accuracy percentages.
+ * ─────────────────────────────────────────────────────────────────────────────
  */
 
 const AIService = (() => {
-
-    async function ask(promptData) {
-        const apiKey = window.CONFIG?.AI?.apiKey || window.CONFIG?.AI_API_KEY;
-
-        if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY') {
-            return `**API Key Missing!**\nTo use the Gemini AI features, you need a free API key from Google.\n\n1. Go to [Google AI Studio](https://aistudio.google.com/app/apikey). \n2. Create an API Key.\n3. Open \`js/config.js\` and paste it in the \`CONFIG.AI.apiKey\` field.\n\nOnce added, this dashboard will provide smart, AI-driven crop suggestions based on your sensor data!`;
-        }
-
-        // Construct the prompt
-        let prompt = `Act as an expert agricultural scientist analyzing Biogas Slurry for crop application.
-Analyze the following NPK data:
-- Nitrogen (N): ${promptData.npk?.nitrogen || 0} mg/kg
-- Phosphorus (P): ${promptData.npk?.phosphorus || 0} mg/kg
-- Potassium (K): ${promptData.npk?.potassium || 0} mg/kg
-`;
-
-        if (promptData.crop) {
-            prompt += `\nThe target crop is ${promptData.crop.name}. `;
-        }
-
-        if (promptData.question) {
-            prompt += `\nUser question: ${promptData.question}`;
-        }
-
-        prompt += `\nPlease provide a short, clear, and actionable suggestion on whether this slurry is sufficient, and what supplements (if any) are needed. Use simple language suitable for a farmer.`;
-
-        try {
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{ text: prompt }]
-                    }]
-                })
-            });
-
-            if (!response.ok) {
-                const err = await response.json();
-                throw new Error(err.error?.message || "Unknown API Error");
-            }
-
-            const data = await response.json();
-            return data.candidates[0].content.parts[0].text;
-
-        } catch (e) {
-            console.error("AI Service Error:", e);
-            if (e.message.includes("API_KEY_INVALID")) {
-                return "Error: Your Gemini API Key is invalid. Please check js/config.js.";
-            }
-            return `Failed to get AI response: ${e.message}`;
-        }
+  async function ask(promptData = {}) {
+    const aiCfg = window.CONFIG?.AI || {};
+    if (aiCfg.enabled === false) {
+      return "AI insights are disabled in Admin System Settings.";
     }
 
-    return { ask };
+    const payload = {
+      slurry: promptData.slurry || promptData.npk || null,
+      soil: promptData.soil || null,
+      crop: promptData.crop ? { id: promptData.crop.id, name: promptData.crop.name } : null,
+      cropName: promptData.crop?.name || promptData.cropName || "",
+      location: promptData.location || window.WeatherService?.getSavedLocation?.()?.name || "Tamil Nadu, India",
+      soilType: promptData.soilType || "",
+      weather: promptData.weather || window._weatherData?.current || {},
+      question: promptData.question || "",
+      language: window.Lang?.getCurrent?.() || "en",
+      imageBase64: promptData.imageBase64 || null,
+      imageMimeType: promptData.imageMimeType || null,
+      model: aiCfg.model || "gemini-1.5-flash"
+    };
+
+    if (window.FirebaseDB?.isAvailable() && window.FirebaseDB?.getFunctions()) {
+      try {
+        const res = await window.FirebaseDB.callFunction(aiCfg.functionName || "analyzeWithGemini", payload);
+        if (res && res.text) return res.text;
+      } catch (err) {
+        console.warn("AIService Cloud Function unavailable, using structured local advisory:", err.message);
+      }
+    }
+
+    return _buildLocalStructuredFallback(payload);
+  }
+
+  function _buildLocalStructuredFallback(p) {
+    const sl = p.slurry || {};
+    const so = p.soil || {};
+    const cropName = p.cropName || "selected Tamil Nadu crop";
+    const loc = p.location || "Tamil Nadu";
+    const hasImg = Boolean(p.imageBase64);
+    const lang = p.language || "en";
+
+    if (lang === "ta") {
+      return [
+        hasImg
+          ? `**படம் பதிவு செய்யப்பட்டது (AI கிளவுட் பதில் இல்லை):** உங்கள் புகைப்படம் Firebase-ல் பாதுகாப்பாக சேமிக்கப்பட்டது. நேரடி Gemini AI படப் பகுப்பாய்வுக்கு Cloud Function (\`GEMINI_API_KEY\`) பயன்படுத்தவும்.`
+          : `**குறிப்பு அடிப்படையிலான பகுப்பாய்வு (${loc}):**`,
+        `**மண் NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
+        `**சாணி (Slurry) NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,
+        `**தேர்ந்தெடுக்கப்பட்ட பயிர்:** ${cropName}. சாணியை முழு உரமாகக் கருதுவதற்கு முன் மண் பரிசோதனை ஆய்வகத்தில் உறுதிப்படுத்தவும்.`
+      ].join("\n\n");
+    }
+
+    if (lang === "hi") {
+      return [
+        hasImg
+          ? `**छवि सहेजी गई (स्थानीय सारांश):** आपकी तस्वीर Firebase में सुरक्षित है। लाइव Gemini AI छवि विश्लेषण के लिए Cloud Function (\`GEMINI_API_KEY\`) सक्रिय करें।`
+          : `**नियम-आधारित कृषि सारांश (${loc}):**`,
+        `**मिट्टी NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
+        `**स्लरी NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,
+        `**चयनित फसल:** ${cropName}. खेत में उपयोग से पहले मिट्टी प्रयोगशाला से जांच अवश्य कराएं।`
+      ].join("\n\n");
+    }
+
+    return [
+      hasImg
+        ? `**Image Saved to Your Account:** Photo captured and stored under your Firebase profile. Deploy \`analyzeWithGemini\` with \`GEMINI_API_KEY\` secret for live multimodal crop quality inspection.`
+        : `**Structured Agronomic Summary (${loc}):**`,
+      `**Soil NPK:** N=${so.nitrogen ?? "—"}, P=${so.phosphorus ?? "—"}, K=${so.potassium ?? "—"} mg/kg`,
+      `**Slurry NPK:** N=${sl.nitrogen ?? "—"}, P=${sl.phosphorus ?? "—"}, K=${sl.potassium ?? "—"} mg/kg`,
+      `**Target Crop:** ${cropName}. Compare deficits in **Calculate** and verify field doses with a certified soil laboratory.`
+    ].join("\n\n");
+  }
+
+  /**
+   * Compress camera/gallery image client-side so uploads & AI payloads stay fast on mobile.
+   */
+  function compressImageFile(file, maxDim = 640, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image format."));
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const base64 = dataUrl.split(",")[1];
+          resolve({ dataUrl, base64, mimeType: "image/jpeg" });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  return { ask, compressImageFile };
 })();
 
 window.AIService = AIService;

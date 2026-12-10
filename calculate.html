@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="GoBARDHAN Calculate — Slurry & Soil Analysis, Crop Matching, Soil Enrichment, and Comparative AI Calculator." />
+    <title>Calculate — GoBARDHAN</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+            <header class="topbar" id="topbar"></header>
+
+            <main class="main-content">
+                <div class="page-content">
+
+                    <div class="page-header">
+                        <h1>🧮 <span data-i18n="nav.calculate">Calculate</span></h1>
+                        <p>Analyse Slurry only, Soil only (with crop suitability &amp; soil enrichment), or run the Comparative Soil + Slurry AI Calculator.</p>
+                    </div>
+
+                    <!-- Mode Toggle (Default: SLURRY) -->
+                    <div class="mode-toggle-bar">
+                        <div>
+                            <div style="font-weight:700;color:var(--clr-text);">Primary Sample Mode</div>
+                            <div style="font-size:0.8rem;color:var(--clr-text-muted);">Choose Slurry or Soil focus — or compare both together below.</div>
+                        </div>
+                        <div class="toggle-group" role="group">
+                            <button class="toggle-btn active" id="modeSlurryBtn" onclick="setPrimaryMode('slurry')">🧪 SLURRY</button>
+                            <button class="toggle-btn" id="modeSoilBtn" onclick="setPrimaryMode('soil')">🌱 SOIL</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 1 & Step 2 Inputs -->
+                    <div class="dashboard-grid" style="margin-bottom:var(--space-lg);">
+
+                        <!-- Step 1: Slurry -->
+                        <div class="card" id="slurryStepCard" style="border:2px solid var(--clr-primary);">
+                            <div class="section-header">
+                                <h2><span class="icon">🧪</span> Step 1: Slurry NPK</h2>
+                                <span class="badge badge-optimal" id="slurryBadge">Primary</span>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--space-md);">
+                                <button class="btn btn-ghost btn-sm" onclick="fillFromLive('slurry')">📡 Live ESP32</button>
+                                <button class="btn btn-ghost btn-sm" onclick="fillFromHistory('slurry')">📜 Latest Slurry</button>
+                                <button class="btn btn-secondary btn-sm" onclick="quickScanSingle('slurry')">🔍 Quick Slurry Check</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin-bottom:var(--space-md);">
+                                <div class="form-group">
+                                    <label class="form-label" for="slN">N (mg/kg)</label>
+                                    <input type="number" id="slN" class="form-control" placeholder="120" min="0" max="9999" oninput="updateMiniSummary('slurry')" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="slP">P (mg/kg)</label>
+                                    <input type="number" id="slP" class="form-control" placeholder="42" min="0" max="9999" oninput="updateMiniSummary('slurry')" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="slK">K (mg/kg)</label>
+                                    <input type="number" id="slK" class="form-control" placeholder="78" min="0" max="9999" oninput="updateMiniSummary('slurry')" />
+                                </div>
+                            </div>
+                            <div id="slurryMiniSummary" style="padding:10px 12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);font-size:0.84rem;color:var(--clr-text-secondary);">
+                                Enter or load Slurry NPK values.
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Soil -->
+                        <div class="card" id="soilStepCard">
+                            <div class="section-header">
+                                <h2><span class="icon">🌱</span> Step 2: Soil NPK</h2>
+                                <span class="badge badge-nodata" id="soilBadge">Baseline</span>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--space-md);">
+                                <button class="btn btn-ghost btn-sm" onclick="fillFromLive('soil')">📡 Live ESP32</button>
+                                <button class="btn btn-ghost btn-sm" onclick="fillFromHistory('soil')">📜 Latest Soil</button>
+                                <button class="btn btn-secondary btn-sm" onclick="quickScanSingle('soil')">🌱 Quick Soil Scan</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin-bottom:var(--space-md);">
+                                <div class="form-group">
+                                    <label class="form-label" for="soN">N (mg/kg)</label>
+                                    <input type="number" id="soN" class="form-control" placeholder="65" min="0" max="9999" oninput="updateMiniSummary('soil')" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="soP">P (mg/kg)</label>
+                                    <input type="number" id="soP" class="form-control" placeholder="22" min="0" max="9999" oninput="updateMiniSummary('soil')" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="soK">K (mg/kg)</label>
+                                    <input type="number" id="soK" class="form-control" placeholder="45" min="0" max="9999" oninput="updateMiniSummary('soil')" />
+                                </div>
+                            </div>
+                            <div id="soilMiniSummary" style="padding:10px 12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);font-size:0.84rem;color:var(--clr-text-secondary);">
+                                Enter or load Soil NPK values to see best-fit crops &amp; enrichment needed.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Step 3: Tamil Nadu Crop Selection + Camera Photo -->
+                    <div class="card" style="margin-bottom:var(--space-lg);">
+                        <div class="section-header">
+                            <h2><span class="icon">🌾</span> Step 3: Crop &amp; Region Selection (Tamil Nadu)</h2>
+                            <button class="btn btn-ghost btn-sm" onclick="toggleCropBook()">📚 Crop Book (12 TN Crops)</button>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--space-md);margin-bottom:var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label" for="cropSearch">Search Crop</label>
+                                <input type="text" id="cropSearch" class="form-control" placeholder="Rice, Coconut, Turmeric, Banana…" oninput="renderCropOptions()" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="calcCropSelect">Fix Target Crop</label>
+                                <select id="calcCropSelect" class="form-control" onchange="onCropChanged()"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="calcSoilType">Soil Type</label>
+                                <select id="calcSoilType" class="form-control"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="calcStage">Growth Stage</label>
+                                <select id="calcStage" class="form-control"></select>
+                            </div>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--space-md);margin-bottom:var(--space-md);">
+                            <div style="padding:10px 12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);">
+                                <div style="font-size:0.76rem;font-weight:700;color:var(--clr-primary);text-transform:uppercase;margin-bottom:6px;">✨ Suggested Crops for Current NPK</div>
+                                <div id="suggestedCropsChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+                            </div>
+                            <div style="padding:10px 12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);">
+                                <div style="font-size:0.76rem;font-weight:700;color:var(--clr-primary);text-transform:uppercase;margin-bottom:6px;">📍 Regional Crops (<span id="locRegionLabel">Tamil Nadu</span>)</div>
+                                <div id="locationCropsChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Crop Book -->
+                        <div id="cropBookPanel" style="display:none;margin-bottom:var(--space-md);padding:var(--space-md);border:1px solid var(--clr-border);border-radius:var(--radius-md);background:var(--clr-surface-2);">
+                            <div style="font-weight:700;margin-bottom:10px;">📚 Tamil Nadu Sector Crops (TNAU / ICAR)</div>
+                            <div id="cropBookGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
+                        </div>
+
+                        <!-- Special Comparative Calculate Button -->
+                        <button class="btn btn-primary btn-lg w-full" style="min-height:54px;font-size:1.05rem;" onclick="runComparativeCalculation()">
+                            ⚖️ Compare Soil + Slurry &amp; Calculate Enrichments
+                        </button>
+                    </div>
+
+                    <!-- Quick Single-Sample Scan Result (Soil Only / Slurry Only) -->
+                    <div id="singleScanCard" class="card" style="display:none;margin-bottom:var(--space-lg);border:1.5px solid var(--clr-accent);">
+                        <div class="section-header">
+                            <h2 id="singleScanTitle">🌱 Quick Scan Result</h2>
+                            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('singleScanCard').style.display='none'">✕ Close</button>
+                        </div>
+                        <div id="singleScanBody"></div>
+                    </div>
+
+                    <!-- Step 4 & Step 5 Comparative Results -->
+                    <div id="calcResultsSection" style="display:none;">
+                        <div class="card" style="margin-bottom:var(--space-lg);">
+                            <div class="section-header">
+                                <h2><span class="icon">⚖️</span> Step 4: Soil vs Slurry vs Fixed Crop Reference</h2>
+                                <span class="badge badge-primary">Comparative Calculation</span>
+                            </div>
+                            <div class="data-table-wrap" style="margin-bottom:var(--space-lg);">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.875rem;">
+                                    <thead>
+                                        <tr style="border-bottom:2px solid var(--clr-border);">
+                                            <th style="text-align:left;padding:10px;">Nutrient</th>
+                                            <th style="text-align:center;padding:10px;">Soil (mg/kg)</th>
+                                            <th style="text-align:center;padding:10px;">Slurry (mg/kg)</th>
+                                            <th style="text-align:center;padding:10px;">Crop Ref Range</th>
+                                            <th style="text-align:center;padding:10px;">Potential Slurry Contrib.</th>
+                                            <th style="text-align:center;padding:10px;">Remaining Gap</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="comparisonTableBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="chart-container" style="max-height:280px;">
+                                <canvas id="compareChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-grid" style="margin-bottom:var(--space-lg);">
+                            <div class="card">
+                                <div class="section-header">
+                                    <h2><span class="icon">📋</span> Step 5: Enrichment Recommendations</h2>
+                                    <span class="badge badge-optimal" id="suitabilityBadge">—</span>
+                                </div>
+                                <div id="recBreakdown"></div>
+                            </div>
+
+                            <div class="card">
+                                <div class="section-header">
+                                    <h2><span class="icon">🤖</span> AI Comparative Explanation</h2>
+                                    <button class="btn btn-primary btn-sm" id="btnCalcAi" onclick="runCalcAI()">✨ Ask Gemini AI</button>
+                                </div>
+                                <div id="calcAiBox" style="padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);font-size:0.88rem;line-height:1.55;color:var(--clr-text-secondary);">
+                                    Click <strong>Ask Gemini AI</strong> for an intelligent comparison across your Soil NPK, Slurry NPK, fixed Tamil Nadu crop, and local weather.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" style="margin-bottom:var(--space-md);">
+                            ⚠️ <strong>Verification Required:</strong> Do not treat biogas slurry as a complete fertilizer without laboratory verification, and do not prescribe exact fertilizer quantities solely from probe readings.
+                        </div>
+
+                        <button class="btn btn-primary btn-lg" onclick="saveCurrentAnalysis()">💾 Save Analysis to Firebase</button>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner" id="bottomNavInner"></div>
+    </nav>
+    <div id="toast-container" role="region" aria-live="polite"></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="data/crops.js"></script>
+    <script src="data/nutrient-reference.js"></script>
+    <script src="data/fertilizers.js"></script>
+    <script src="data/recommendation-rules.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/history.js"></script>
+    <script src="js/sensor.js"></script>
+    <script src="js/aiService.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.getElementById("sidebar").innerHTML = buildSidebar("calculate.html");
+        document.getElementById("topbar").innerHTML = buildTopbar(Lang.t("nav.calculate"));
+        document.getElementById("bottomNavInner").innerHTML = buildBottomNav("calculate.html");
+        Lang.applyToPage();
+
+        let primaryMode = "slurry";
+        let compareChart = null;
+        let lastComparisonResult = null;
+
+        Lang.onChange(() => {
+            renderCropOptions();
+            renderLocationCrops();
+            updateSuggestedChips();
+            document.querySelector(".topbar-page-title").textContent = Lang.t("nav.calculate");
+        });
+
+        function setPrimaryMode(mode) {
+            primaryMode = mode;
+            document.getElementById("modeSlurryBtn").classList.toggle("active", mode === "slurry");
+            document.getElementById("modeSoilBtn").classList.toggle("active", mode === "soil");
+            document.getElementById("slurryStepCard").style.border = mode === "slurry" ? "2px solid var(--clr-primary)" : "1px solid var(--clr-border-light)";
+            document.getElementById("soilStepCard").style.border = mode === "soil" ? "2px solid var(--clr-primary)" : "1px solid var(--clr-border-light)";
+            document.getElementById("slurryBadge").textContent = mode === "slurry" ? "Primary" : "Supplement";
+            document.getElementById("soilBadge").textContent = mode === "soil" ? "Primary" : "Baseline";
+        }
+
+        function fillFromLive(target) {
+            const st = Sensor.getState();
+            if (!st.sensorConnected && !st.dataAvailable) {
+                showToast("No live ESP32 reading in your account yet.", "warning");
+                return;
+            }
+            const prefix = target === "slurry" ? "sl" : "so";
+            document.getElementById(`${prefix}N`).value = st.nitrogen;
+            document.getElementById(`${prefix}P`).value = st.phosphorus;
+            document.getElementById(`${prefix}K`).value = st.potassium;
+            updateMiniSummary(target);
+            showToast(`Loaded live ESP32 values into ${target.toUpperCase()}.`, "success");
+        }
+
+        async function fillFromHistory(target) {
+            const rec = await History.getLatestByMode(target);
+            if (!rec) { showToast(`No saved ${target} readings in Firebase yet.`, "warning"); return; }
+            const prefix = target === "slurry" ? "sl" : "so";
+            document.getElementById(`${prefix}N`).value = rec.nitrogen;
+            document.getElementById(`${prefix}P`).value = rec.phosphorus;
+            document.getElementById(`${prefix}K`).value = rec.potassium;
+            updateMiniSummary(target);
+        }
+
+        function updateMiniSummary(target) {
+            const prefix = target === "slurry" ? "sl" : "so";
+            const n = Number(document.getElementById(`${prefix}N`).value);
+            const p = Number(document.getElementById(`${prefix}P`).value);
+            const k = Number(document.getElementById(`${prefix}K`).value);
+            const box = document.getElementById(`${target}MiniSummary`);
+            if (!n && !p && !k) { box.innerHTML = `Enter or load ${target} NPK values.`; return; }
+
+            const ratio = computeNPKRatio(n, p, k);
+            const nSt = classifySlurryNutrient("nitrogen", n);
+            const pSt = classifySlurryNutrient("phosphorus", p);
+            const kSt = classifySlurryNutrient("potassium", k);
+            box.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong>N:P:K Ratio</strong><span class="chip">${ratio}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge ${statusClass(nSt)}">N: ${statusLabel(nSt)}</span>
+                <span class="badge ${statusClass(pSt)}">P: ${statusLabel(pSt)}</span>
+                <span class="badge ${statusClass(kSt)}">K: ${statusLabel(kSt)}</span>
+              </div>`;
+            updateSuggestedChips();
+        }
+
+        /**
+         * Single-sample quick scan:
+         * - Soil Scan: shows suitable crops for this soil AND nutrients needed to enrich this soil for the fixed crop.
+         * - Slurry Scan: shows nutrient richness & matching crops.
+         */
+        function quickScanSingle(kind) {
+            const prefix = kind === "slurry" ? "sl" : "so";
+            const n = Number(document.getElementById(`${prefix}N`).value);
+            const p = Number(document.getElementById(`${prefix}P`).value);
+            const k = Number(document.getElementById(`${prefix}K`).value);
+            if (!n && !p && !k) { showToast(`Enter ${kind} NPK values first.`, "warning"); return; }
+
+            const cropId = document.getElementById("calcCropSelect").value;
+            const crop = getCropById(cropId);
+            const rec = recommendationEngine({ nitrogen: n, phosphorus: p, potassium: k, cropId });
+            const ranked = compareCropSuitability({ nitrogen: n, phosphorus: p, potassium: k }, CROPS);
+
+            document.getElementById("singleScanCard").style.display = "block";
+            document.getElementById("singleScanTitle").textContent = kind === "soil"
+                ? `🌱 Soil Scan — Crops & Soil Enrichment for ${getCropDisplayName(crop)}`
+                : `🧪 Slurry Scan — Nutrient Condition & Best Crops`;
+
+            document.getElementById("singleScanBody").innerHTML = `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--space-md);">
+                <div style="padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);">
+                  <div style="font-weight:700;margin-bottom:8px;">Best Matching Crops for Measured ${kind.toUpperCase()}</div>
+                  ${ranked.slice(0, 4).map((r) => `
+                    <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--clr-border-light);font-size:0.86rem;">
+                      <span>${r.icon} ${r.crop}</span>
+                      <span class="badge badge-primary">${r.suitability}</span>
+                    </div>`).join("")}
+                </div>
+                <div style="padding:12px;background:var(--clr-bg-alt);border-radius:var(--radius-md);">
+                  <div style="font-weight:700;margin-bottom:8px;">To Grow ${getCropDisplayName(crop)} — Enrichment Needed:</div>
+                  <p style="font-size:0.84rem;color:var(--clr-text-secondary);margin-bottom:8px;">${rec.summary}</p>
+                  ${rec.enrichment.length === 0
+                    ? `<div class="alert alert-success">Measured nutrients meet the indicative reference range.</div>`
+                    : rec.enrichment.map((e) => `
+                      <div style="margin-bottom:6px;">
+                        <strong>${e.nutrient}:</strong>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                          ${(e.sources || []).map((s) => `<span class="chip">${s}</span>`).join("")}
+                        </div>
+                      </div>`).join("")}
+                </div>
+              </div>`;
+            document.getElementById("singleScanCard").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function renderCropOptions() {
+            const q = document.getElementById("cropSearch").value.trim().toLowerCase();
+            const sel = document.getElementById("calcCropSelect");
+            const currentVal = sel.value || Auth.getSession().defaultCrop || "rice";
+            const filtered = CROPS.filter((c) =>
+                !q || c.name.toLowerCase().includes(q) || c.localName.includes(q) || (c.hiName || "").includes(q) || c.sector.toLowerCase().includes(q)
+            );
+            sel.innerHTML = filtered.map((c) => `<option value="${c.id}">${c.icon} ${getCropDisplayName(c)} (${c.sector})</option>`).join("");
+            if (filtered.some((c) => c.id === currentVal)) sel.value = currentVal;
+        }
+
+        function updateSuggestedChips() {
+            const prefix = primaryMode === "soil" ? "so" : "sl";
+            const n = Number(document.getElementById(`${prefix}N`).value) || 120;
+            const p = Number(document.getElementById(`${prefix}P`).value) || 42;
+            const k = Number(document.getElementById(`${prefix}K`).value) || 78;
+            const ranked = compareCropSuitability({ nitrogen: n, phosphorus: p, potassium: k }, CROPS);
+            document.getElementById("suggestedCropsChips").innerHTML = ranked.slice(0, 4).map((r) => `
+              <button type="button" class="crop-chip" onclick="pickCrop('${r.cropId}')">
+                ${r.icon} ${getCropDisplayName(getCropById(r.cropId))}
+              </button>`).join("");
+        }
+
+        function renderLocationCrops() {
+            const loc = WeatherService.getSavedLocation();
+            document.getElementById("locRegionLabel").textContent = loc.name;
+            const zoneKey = (loc.zone || "").split(" ")[0].toLowerCase();
+            const matches = CROPS.filter((c) => zoneKey && c.sector.toLowerCase().includes(zoneKey));
+            const list = matches.length ? matches : CROPS.slice(0, 5);
+            document.getElementById("locationCropsChips").innerHTML = list.map((c) => `
+              <button type="button" class="crop-chip" onclick="pickCrop('${c.id}')">${c.icon} ${getCropDisplayName(c)}</button>`).join("");
+        }
+
+        function pickCrop(id) {
+            document.getElementById("cropSearch").value = "";
+            renderCropOptions();
+            document.getElementById("calcCropSelect").value = id;
+            onCropChanged();
+        }
+
+        function onCropChanged() {
+            Auth.updateProfile({ defaultCrop: document.getElementById("calcCropSelect").value }).catch(() => {});
+        }
+
+        function toggleCropBook() {
+            const panel = document.getElementById("cropBookPanel");
+            panel.style.display = panel.style.display === "none" ? "block" : "none";
+            if (panel.style.display === "block") {
+                document.getElementById("cropBookGrid").innerHTML = CROPS.map((c) => `
+                  <div style="padding:10px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--radius-sm);">
+                    <div style="font-weight:700;">${c.icon} ${getCropDisplayName(c)}</div>
+                    <div style="font-size:0.75rem;color:var(--clr-text-muted);">${c.sector}</div>
+                    <div style="font-size:0.78rem;margin:4px 0;">NPK Guide: <strong>${c.recommendation_kg_ha.N}:${c.recommendation_kg_ha.P2O5}:${c.recommendation_kg_ha.K2O} kg/ha</strong></div>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="pickCrop('${c.id}')">Select</button>
+                  </div>`).join("");
+            }
+        }
+
+        function runComparativeCalculation() {
+            const sl = {
+                nitrogen: Number(document.getElementById("slN").value) || 0,
+                phosphorus: Number(document.getElementById("slP").value) || 0,
+                potassium: Number(document.getElementById("slK").value) || 0
+            };
+            const so = {
+                nitrogen: Number(document.getElementById("soN").value) || 0,
+                phosphorus: Number(document.getElementById("soP").value) || 0,
+                potassium: Number(document.getElementById("soK").value) || 0
+            };
+            const cropId = document.getElementById("calcCropSelect").value;
+            const soilType = document.getElementById("calcSoilType").value;
+            const growthStage = document.getElementById("calcStage").value;
+
+            const res = compareSoilAndSlurry({ slurry: sl, soil: so, cropId, soilType, growthStage });
+            if (res.error) { showToast(res.error, "error"); return; }
+
+            lastComparisonResult = res;
+            document.getElementById("calcResultsSection").style.display = "block";
+            document.getElementById("suitabilityBadge").textContent = res.suitability;
+
+            document.getElementById("comparisonTableBody").innerHTML = res.comparison.map((row) => `
+              <tr style="border-bottom:1px solid var(--clr-border-light);">
+                <td style="padding:10px;font-weight:700;">${row.label} (${row.sym})</td>
+                <td style="padding:10px;text-align:center;">${row.soilVal} <span class="badge ${statusClass(row.soilStatus)}">${statusLabel(row.soilStatus)}</span></td>
+                <td style="padding:10px;text-align:center;">${row.slurryVal} <span class="badge ${statusClass(row.slurryStatus)}">${statusLabel(row.slurryStatus)}</span></td>
+                <td style="padding:10px;text-align:center;">${row.targetRange}</td>
+                <td style="padding:10px;text-align:center;color:var(--clr-primary);font-weight:700;">+${row.potentialContribution}</td>
+                <td style="padding:10px;text-align:center;font-weight:700;color:${row.remainingGap > 0 ? "var(--clr-low)" : "var(--clr-optimal)"};">${row.remainingGap}</td>
+              </tr>`).join("");
+
+            const ctx = document.getElementById("compareChart");
+            if (compareChart) compareChart.destroy();
+            compareChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: ["Nitrogen (N)", "Phosphorus (P)", "Potassium (K)"],
+                    datasets: [
+                        { label: "Soil (mg/kg)", data: [res.soil.nitrogen, res.soil.phosphorus, res.soil.potassium], backgroundColor: "#f59e0b" },
+                        { label: "Slurry (mg/kg)", data: [res.slurry.nitrogen, res.slurry.phosphorus, res.slurry.potassium], backgroundColor: "#1a6b3a" },
+                        { label: "Crop Ref Low (mg/kg)", data: [res.crop.slurryThresholds.nitrogen.low, res.crop.slurryThresholds.phosphorus.low, res.crop.slurryThresholds.potassium.low], backgroundColor: "#2196f3" }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+            });
+
+            document.getElementById("recBreakdown").innerHTML = `
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem;">
+                <div><span class="chip">Calculated Ratio</span> Slurry <strong>${res.slurryRatio}</strong> · Soil <strong>${res.soilRatio}</strong></div>
+                <div><span class="chip">TNAU/ICAR Reference</span> ${getCropDisplayName(res.crop)}: <strong>${res.cropReference.N} N : ${res.cropReference.P2O5} P₂O₅ : ${res.cropReference.K2O} K₂O kg/ha</strong></div>
+                <div class="divider"></div>
+                ${res.enrichment.length === 0
+                  ? `<div class="alert alert-success">Measured Soil + Slurry nutrients meet the indicative reference range for ${getCropDisplayName(res.crop)}.</div>`
+                  : res.enrichment.map((e) => `
+                    <div style="padding:10px;background:var(--clr-bg-alt);border-radius:var(--radius-sm);">
+                      <strong>${e.nutrient}</strong> — Indicative remaining gap: <strong>${e.gap} mg/kg</strong>
+                      <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;">
+                        ${e.sources.map((s) => `<span class="chip">${s}</span>`).join("")}
+                      </div>
+                    </div>`).join("")}
+              </div>`;
+
+            document.getElementById("calcResultsSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        async function runCalcAI() {
+            if (!lastComparisonResult) { showToast("Run comparative calculation first.", "warning"); return; }
+            const btn = document.getElementById("btnCalcAi");
+            const box = document.getElementById("calcAiBox");
+            btn.disabled = true; btn.textContent = "✨ Analysing…";
+            box.innerHTML = "<i>Generating AI comparative explanation…</i>";
+            try {
+                const reply = await AIService.ask({
+                    slurry: lastComparisonResult.slurry,
+                    soil: lastComparisonResult.soil,
+                    crop: lastComparisonResult.crop,
+                    soilType: lastComparisonResult.soilType,
+                    location: WeatherService.getSavedLocation().name,
+                    weather: window._weatherData?.current || {}
+                });
+                box.innerHTML = reply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
+            } catch (err) {
+                box.innerHTML = `<span style="color:var(--clr-low);">AI Error: ${err.message}</span>`;
+            } finally {
+                btn.disabled = false; btn.textContent = "✨ Ask Gemini AI";
+            }
+        }
+
+        async function saveCurrentAnalysis() {
+            if (!lastComparisonResult) return;
+            await History.saveAnalysis({
+                primaryMode,
+                cropId: lastComparisonResult.crop.id,
+                cropName: lastComparisonResult.crop.name,
+                cropIcon: lastComparisonResult.crop.icon,
+                slurry: lastComparisonResult.slurry,
+                soil: lastComparisonResult.soil,
+                suitability: lastComparisonResult.suitability,
+                location: WeatherService.getSavedLocation().name
+            });
+            showToast("Analysis saved to Firebase.", "success");
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await Auth.init();
+            renderCropOptions();
+            document.getElementById("calcSoilType").innerHTML = SOIL_TYPES.map((s) => `<option value="${s.id}">${s.name}</option>`).join("");
+            document.getElementById("calcStage").innerHTML = GROWTH_STAGES.map((g) => `<option value="${g.id}">${g.name}</option>`).join("");
+            renderLocationCrops();
+            updateSuggestedChips();
+            WeatherService.getWeather().catch(() => {});
+            Sensor.startPolling(() => {});
+        });
+    </script>
+</body>
+
+</html>

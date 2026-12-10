@@ -100,7 +100,7 @@
     left: var(--sidebar-width);
     right: 0;
     height: var(--topbar-height);
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--clr-surface-glass);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--clr-border-light);

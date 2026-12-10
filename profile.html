@@ -1,25 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="GoBARDHAN NPK — User Profile. Manage account, language preference, and device information." />
-    <title>Profile — GoBARDHAN NPK</title>
+    <meta name="description" content="GoBARDHAN Profile — Edit Name, Phone, Location, Theme, Language, and Password." />
+    <title>Profile — GoBARDHAN</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/dashboard.css" />
     <link rel="stylesheet" href="css/responsive.css" />
-  <link rel="stylesheet" href="css/mobile.css" />
+    <link rel="stylesheet" href="css/mobile.css" />
+
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
 </head>
 
 <body>
-
     <div class="app-shell">
         <div class="sidebar-overlay" id="sidebarOverlay"></div>
         <aside class="sidebar" id="sidebar"></aside>
@@ -32,154 +34,85 @@
 
                     <div class="page-header">
                         <h1>👤 <span data-i18n="profile.title">Profile</span></h1>
-                        <p>Your account information and preferences.</p>
+                        <p>Manage your account details, theme, language, and password (all stored in Firebase).</p>
                     </div>
 
-                    <div
-                        style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--space-lg);">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--space-lg);">
 
-                        <!-- Avatar + Identity Card -->
-                        <div class="card" style="text-align:center;">
-                            <div
-                                style="width:80px;height:80px;border-radius:50%;background:var(--grad-primary);display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto var(--space-md);">
-                                👤
-                            </div>
-                            <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--clr-text);"
-                                id="profileName">admin</div>
-                            <div style="margin-top:6px;" id="profileRole">
-                                <span class="badge badge-primary">Administrator</span>
-                            </div>
-                            <div class="divider"></div>
-                            <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-muted);"
-                                        data-i18n="profile.username">Username</span>
-                                    <span style="font-weight:600;" id="profileUsername">admin</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-muted);"
-                                        data-i18n="profile.role">Role</span>
-                                    <span style="font-weight:600;" id="profileRoleText">Administrator</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-muted);"
-                                        data-i18n="profile.device">Device</span>
-                                    <span style="font-weight:600;font-size:0.85rem;"
-                                        id="profileDevice">GoBARDHAN-NPK-01</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-muted);">Logged in since</span>
-                                    <span style="font-weight:600;font-size:0.85rem;" id="profileLoginTime">—</span>
-                                </div>
-                            </div>
-                            <div class="divider"></div>
-                            <button class="btn btn-danger w-full" data-action="logout">
-                                🚪 <span data-i18n="profile.logout">Logout</span>
-                            </button>
-                        </div>
-
-                        <!-- Preferences -->
                         <div class="card">
                             <div class="section-header" style="margin-bottom:var(--space-md);">
-                                <h2><span class="icon">🎛️</span> Preferences</h2>
+                                <h2><span class="icon">🪪</span> Account Details</h2>
+                                <span class="badge badge-primary" id="profileRoleBadge">User</span>
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label" data-i18n="profile.language">Language</label>
+                                <label class="form-label" for="profEmail">Email ID (Immutable)</label>
+                                <input type="email" id="profEmail" class="form-control" readonly disabled />
+                            </div>
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profUsername">Username (Immutable)</label>
+                                <input type="text" id="profUsername" class="form-control" readonly disabled />
+                            </div>
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profName">Full Name</label>
+                                <input type="text" id="profName" class="form-control" />
+                            </div>
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profPhone">Phone Number</label>
+                                <input type="tel" id="profPhone" class="form-control" />
+                            </div>
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profLocation">Location</label>
+                                <input type="text" id="profLocation" class="form-control" />
+                            </div>
+
+                            <button class="btn btn-primary btn-lg w-full" onclick="saveProfileDetails()">💾 Save Profile</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-header" style="margin-bottom:var(--space-md);">
+                                <h2><span class="icon">🔐</span> Security &amp; Preferences</h2>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profileLang" data-i18n="profile.language">Language</label>
                                 <select id="profileLang" class="form-control" onchange="changeLanguage(this.value)">
                                     <option value="en">🇬🇧 English</option>
                                     <option value="ta">🇮🇳 தமிழ் (Tamil)</option>
+                                    <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
                                 </select>
                             </div>
 
                             <div class="form-group" style="margin-bottom:var(--space-md);">
-                                <label class="form-label">Default Crop</label>
-                                <select id="profileCrop" class="form-control" onchange="setDefaultCrop(this.value)">
-                                    <!-- populated by JS -->
+                                <label class="form-label" for="profileTheme">Appearance Theme</label>
+                                <select id="profileTheme" class="form-control" onchange="Theme.applyTheme(this.value, true)">
+                                    <option value="light">☀️ Light Mode</option>
+                                    <option value="dark">🌙 Dark Mode</option>
                                 </select>
-                                <span class="form-hint">Used as default selection on Dashboard and
-                                    Recommendations.</span>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="profileCrop">Default Crop</label>
+                                <select id="profileCrop" class="form-control" onchange="setDefaultCrop(this.value)"></select>
                             </div>
 
                             <div class="divider"></div>
 
-                            <div style="display:flex;flex-direction:column;gap:10px;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-secondary);">Engine Mode</span>
-                                    <span class="badge badge-primary">Rule-Based</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-secondary);">AI Model
-                                        Status</span>
-                                    <span class="badge badge-nodata">Not Yet Trained</span>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.875rem;color:var(--clr-text-secondary);">Firebase</span>
-                                    <span class="badge badge-nodata" id="profileFirebaseStatus">Disabled</span>
-                                </div>
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label class="form-label" for="curPassword">Current Password</label>
+                                <input type="password" id="curPassword" class="form-control" placeholder="••••••••" />
                             </div>
-                        </div>
-
-                        <!-- Usage Stats -->
-                        <div class="card">
-                            <div class="section-header" style="margin-bottom:var(--space-md);">
-                                <h2><span class="icon">📊</span> Usage Stats</h2>
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label class="form-label" for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" class="form-control" placeholder="Min 6 characters" />
                             </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md);">
-                                <div class="stat-item">
-                                    <div class="stat-value" id="statReadings">0</div>
-                                    <div class="stat-label">Readings</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value" id="statCrops">5</div>
-                                    <div class="stat-label">Crops</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value" id="statSensor">—</div>
-                                    <div class="stat-label">Sensor</div>
-                                </div>
-                                <div class="stat-item">
-                                    <div class="stat-value" id="statVersion">v1.0</div>
-                                    <div class="stat-label">Version</div>
-                                </div>
+                            <div class="form-group" style="margin-bottom:var(--space-md);">
+                                <label class="form-label" for="confPassword">Confirm Password</label>
+                                <input type="password" id="confPassword" class="form-control" placeholder="••••••••" />
                             </div>
 
-                            <div class="divider"></div>
-
-                            <div
-                                style="font-size:0.78rem;color:var(--clr-text-muted);text-align:center;line-height:1.5;">
-                                GoBARDHAN Biogas Project · Module 2<br />
-                                NPK Slurry Intelligence Platform<br />
-                                <span style="color:var(--clr-primary);font-weight:600;">Version 1.0.0 · 2026</span>
-                            </div>
-                        </div>
-
-                        <!-- System Info -->
-                        <div class="card">
-                            <div class="section-header" style="margin-bottom:var(--space-md);">
-                                <h2><span class="icon">🖥️</span> System</h2>
-                            </div>
-                            <div style="display:flex;flex-direction:column;gap:10px;font-size:0.875rem;">
-                                ${[
-                                ["Project", "GoBARDHAN NPK"],
-                                ["Module", "2 — Slurry Analysis"],
-                                ["Hardware", "ESP32 + NPK Sensor"],
-                                ["Protocol", "RS485 Modbus"],
-                                ["References", "TNAU / ICAR"],
-                                ["Auth Mode", "Prototype (Session)"],
-                                ["Storage", "localStorage + Firebase (optional)"]
-                                ].map(([k,v]) =>
-                                `<div
-                                    style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:var(--radius-md);background:var(--clr-bg-alt);">
-                                    <span style="color:var(--clr-text-muted);font-size:0.8rem;">${k}</span>
-                                    <span style="font-weight:600;color:var(--clr-text);font-size:0.82rem;">${v}</span>
-                                </div>`).join("")}
-                            </div>
-
-                            <div class="alert alert-warning" style="margin-top:var(--space-md);font-size:0.78rem;">
-                                ⚠️ <strong>Prototype Authentication:</strong> Replace with Firebase Authentication
-                                before production deployment.
-                            </div>
+                            <button class="btn btn-secondary w-full" onclick="updateUserPassword()" style="margin-bottom:10px;">🔑 Change Password</button>
+                            <button class="btn btn-danger w-full" data-action="logout">🚪 <span data-i18n="profile.logout">Logout</span></button>
                         </div>
 
                     </div>
@@ -195,73 +128,85 @@
     <div id="toast-container" role="region" aria-live="polite"></div>
 
     <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/language.js"></script>
+    <script src="js/firebase.js"></script>
     <script src="js/auth.js"></script>
     <script src="data/crops.js"></script>
-    <script src="data/recommendation-rules.js"></script>
-    <script src="js/firebase.js"></script>
-    <script src="js/history.js"></script>
-    <script src="js/sensor.js"></script>
     <script src="js/app.js"></script>
 
     <script>
         document.getElementById("sidebar").innerHTML = buildSidebar("profile.html");
-        document.getElementById("topbar").innerHTML = buildTopbar("Profile");
+        document.getElementById("topbar").innerHTML = buildTopbar(Lang.t("profile.title"));
         document.getElementById("bottomNavInner").innerHTML = buildBottomNav("profile.html");
         Lang.applyToPage();
 
+        function populateCrops() {
+            const sel = document.getElementById("profileCrop");
+            sel.innerHTML = CROPS.map((c) => `<option value="${c.id}">${c.icon} ${getCropDisplayName(c)}</option>`).join("");
+            sel.value = Auth.getSession().defaultCrop || "rice";
+        }
+
+        async function saveProfileDetails() {
+            const name = document.getElementById("profName").value.trim();
+            const phone = document.getElementById("profPhone").value.trim();
+            const location = document.getElementById("profLocation").value.trim();
+            if (!name) { showToast("Name cannot be empty.", "warning"); return; }
+
+            try {
+                await Auth.updateProfile({
+                    name, phone, location,
+                    defaultCrop: document.getElementById("profileCrop").value,
+                    language: document.getElementById("profileLang").value,
+                    theme: document.getElementById("profileTheme").value
+                });
+                refreshShellIdentity();
+                showToast("Profile saved to Firebase.", "success");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
+        async function updateUserPassword() {
+            const cur = document.getElementById("curPassword").value;
+            const nw = document.getElementById("newPassword").value;
+            const conf = document.getElementById("confPassword").value;
+            if (!cur || nw.length < 6) { showToast("Enter current password and min 6 char new password.", "warning"); return; }
+            if (nw !== conf) { showToast("Passwords do not match.", "error"); return; }
+            try {
+                await Auth.changePassword(cur, nw);
+                document.getElementById("curPassword").value = "";
+                document.getElementById("newPassword").value = "";
+                document.getElementById("confPassword").value = "";
+                showToast("Password changed successfully.", "success");
+            } catch (err) {
+                showToast(err.message, "error");
+            }
+        }
+
         function changeLanguage(code) {
-            Lang.setLanguage(code);
-            showToast("Language updated.", "success");
+            Lang.setLanguage(code, true);
+            populateCrops();
+            showToast("Language saved.", "success");
         }
 
         function setDefaultCrop(id) {
-            localStorage.setItem("gobardhan_crop", id);
-            showToast("Default crop updated.", "success");
-        }
-
-        function populateCropSelect() {
-            const sel = document.getElementById("profileCrop");
-            CROPS.forEach(c => {
-                const o = document.createElement("option");
-                o.value = c.id; o.textContent = `${c.icon} ${c.name}`; sel.appendChild(o);
-            });
-            sel.value = localStorage.getItem("gobardhan_crop") || "rice";
+            Auth.updateProfile({ defaultCrop: id }).catch(() => {});
+            showToast("Default crop saved.", "success");
         }
 
         document.addEventListener("DOMContentLoaded", async () => {
-            const session = Auth.getSession();
-
-            document.getElementById("profileName").textContent = session.username || "admin";
-            document.getElementById("profileUsername").textContent = session.username || "admin";
-            document.getElementById("profileRoleText").textContent = session.role || "Administrator";
-            document.getElementById("profileDevice").textContent = session.deviceName || window.CONFIG?.AUTH?.deviceName || "GoBARDHAN-NPK-01";
-
-            if (session.loginTime) {
-                document.getElementById("profileLoginTime").textContent =
-                    new Date(session.loginTime).toLocaleString("en-IN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "short" });
-            }
-
+            await Auth.init();
+            populateCrops();
+            const s = Auth.getSession();
+            document.getElementById("profEmail").value = s.email || "";
+            document.getElementById("profUsername").value = s.username || "";
+            document.getElementById("profName").value = s.name || "";
+            document.getElementById("profPhone").value = s.phone || "";
+            document.getElementById("profLocation").value = s.location || "";
+            document.getElementById("profileRoleBadge").textContent = Auth.isAdmin() ? "Administrator" : "Approved User";
             document.getElementById("profileLang").value = Lang.getCurrent();
-
-            const cnt = History.count();
-            document.getElementById("statReadings").textContent = cnt;
-            document.getElementById("statSensor").textContent = window.CONFIG?.DEMO_MODE ? "Demo" : "Live";
-
-            setTimeout(() => {
-                const fbEl = document.getElementById("profileFirebaseStatus");
-                if (fbEl) {
-                    if (window.FirebaseDB?.isAvailable()) {
-                        fbEl.textContent = "Connected"; fbEl.className = "badge badge-optimal";
-                    } else if (window.CONFIG?.USE_FIREBASE) {
-                        fbEl.textContent = "Error"; fbEl.className = "badge badge-low";
-                    } else {
-                        fbEl.textContent = "Disabled"; fbEl.className = "badge badge-nodata";
-                    }
-                }
-            }, 1500);
-
-            populateCropSelect();
+            document.getElementById("profileTheme").value = Theme.getCurrent();
         });
     </script>
 </body>

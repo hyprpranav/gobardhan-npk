@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description"
-        content="GoBARDHAN NPK Slurry Intelligence Platform — Module 2 of the GoBARDHAN Biogas Project. Analyse slurry nutrients, monitor ESP32 sensors, get crop recommendations." />
-    <title>GoBARDHAN NPK — Smart Slurry Nutrient Intelligence</title>
+    <meta name="description" content="GoBARDHAN — Smart Slurry & Soil Nutrient Intelligence Platform." />
+    <title>GoBARDHAN — Smart Slurry &amp; Soil Intelligence</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="css/style.css" />
+
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
 
     <style>
         body {
@@ -20,139 +23,40 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background:
-                radial-gradient(ellipse at 10% 20%, rgba(39, 174, 96, 0.2) 0%, transparent 55%),
-                radial-gradient(ellipse at 90% 80%, rgba(26, 107, 58, 0.15) 0%, transparent 55%),
-                var(--clr-bg);
+            background: var(--clr-bg);
             padding: var(--space-md);
         }
-
-        .splash {
-            text-align: center;
-            max-width: 500px;
-        }
-
-        .splash-icon {
-            font-size: 5rem;
-            margin-bottom: var(--space-md);
-            animation: floatIcon 3s ease-in-out infinite;
-        }
-
-        @keyframes floatIcon {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-10px);
-            }
-        }
-
-        .splash h1 {
-            font-family: var(--font-display);
-            font-size: 2.8rem;
-            font-weight: 900;
-            color: var(--clr-primary);
-            letter-spacing: -0.03em;
-            margin-bottom: 8px;
-        }
-
-        .splash .tagline {
-            font-size: 1.1rem;
-            color: var(--clr-text-secondary);
-            margin-bottom: var(--space-xl);
-            line-height: 1.5;
-        }
-
-        .splash .module-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(26, 107, 58, 0.08);
-            border: 1.5px solid rgba(26, 107, 58, 0.2);
-            border-radius: var(--radius-full);
-            padding: 5px 14px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--clr-primary);
-            margin-bottom: var(--space-xl);
-        }
-
-        .splash-features {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--space-md);
-            margin-bottom: var(--space-xl);
-        }
-
-        .feature-chip {
-            padding: var(--space-md);
-            background: var(--clr-surface);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm);
-            font-size: 0.82rem;
-            color: var(--clr-text-secondary);
-            border: 1px solid var(--clr-border-light);
-        }
-
-        .feature-chip .fe-icon {
-            font-size: 1.5rem;
-            margin-bottom: 4px;
-        }
-
-        .feature-chip .fe-name {
-            font-weight: 600;
-            color: var(--clr-text);
-            font-size: 0.85rem;
-        }
+        .splash { text-align: center; max-width: 520px; }
+        .splash-icon { font-size: 4.5rem; margin-bottom: var(--space-md); }
+        .splash h1 { font-family: var(--font-display); font-size: 2.8rem; font-weight: 900; color: var(--clr-primary); margin-bottom: 8px; }
+        .splash .tagline { font-size: 1.05rem; color: var(--clr-text-secondary); margin-bottom: var(--space-xl); }
     </style>
 </head>
 
 <body>
     <div class="splash">
         <div class="splash-icon">🌿</div>
-        <div class="module-tag">⚙️ GoBARDHAN Biogas Project · Module 2</div>
-        <h1>GoBARDHAN NPK</h1>
-        <p class="tagline">Smart Slurry Nutrient Intelligence<br />Analyse · Understand · Enrich</p>
+        <h1>GoBARDHAN</h1>
+        <p class="tagline">Smart Slurry &amp; Soil Nutrient Intelligence<br />ESP32 TFT · Firebase Cloud · Multimodal AI</p>
 
-        <div class="splash-features">
-            <div class="feature-chip">
-                <div class="fe-icon">🔬</div>
-                <div class="fe-name">NPK Sensor</div>Live ESP32
-            </div>
-            <div class="feature-chip">
-                <div class="fe-icon">🌾</div>
-                <div class="fe-name">Crop Analysis</div>5 crops
-            </div>
-            <div class="feature-chip">
-                <div class="fe-icon">☁️</div>
-                <div class="fe-name">Firebase</div>Cloud sync
-            </div>
-        </div>
-
-        <a href="login.html" class="btn btn-primary btn-lg" style="font-size:1.05rem;padding:14px 36px;">
-            🚀 Get Started
+        <a href="login.html" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1.05rem;padding:14px 36px;">
+            🚀 Open GoBARDHAN
         </a>
-
-        <p style="margin-top:var(--space-md);font-size:0.78rem;color:var(--clr-text-muted);">
-            Use credentials: admin / admin123
-        </p>
     </div>
 
+    <script src="js/config.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/auth.js"></script>
     <script>
-        // Auto-redirect: if logged in go to dashboard, otherwise login
-        try {
-            const session = sessionStorage.getItem("gobardhan_session");
-            if (session && JSON.parse(session)) {
+        document.addEventListener("DOMContentLoaded", async () => {
+            await Auth.init();
+            if (Auth.isLoggedIn()) {
                 window.location.href = "dashboard.html";
             } else {
-                setTimeout(() => { window.location.href = "login.html"; }, 2200);
+                setTimeout(() => { window.location.href = "login.html"; }, 1200);
             }
-        } catch {
-            window.location.href = "login.html";
-        }
+        });
     </script>
 </body>
 
