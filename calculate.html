@@ -64,7 +64,7 @@
                                 <button class="btn btn-ghost btn-sm" onclick="fillFromHistory('slurry')">📜 Latest Slurry</button>
                                 <button class="btn btn-secondary btn-sm" onclick="quickScanSingle('slurry')">🔍 Quick Slurry Check</button>
                             </div>
-                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin-bottom:var(--space-md);">
+                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-sm);margin-bottom:var(--space-md);">
                                 <div class="form-group">
                                     <label class="form-label" for="slN">N (mg/kg)</label>
                                     <input type="number" id="slN" class="form-control" placeholder="120" min="0" max="9999" oninput="updateMiniSummary('slurry')" />
@@ -94,7 +94,7 @@
                                 <button class="btn btn-ghost btn-sm" onclick="fillFromHistory('soil')">📜 Latest Soil</button>
                                 <button class="btn btn-secondary btn-sm" onclick="quickScanSingle('soil')">🌱 Quick Soil Scan</button>
                             </div>
-                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin-bottom:var(--space-md);">
+                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-sm);margin-bottom:var(--space-md);">
                                 <div class="form-group">
                                     <label class="form-label" for="soN">N (mg/kg)</label>
                                     <input type="number" id="soN" class="form-control" placeholder="65" min="0" max="9999" oninput="updateMiniSummary('soil')" />

@@ -172,7 +172,7 @@
         }
         .cap-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
             gap: var(--space-lg);
         }
         .cap-card {
@@ -220,7 +220,7 @@
         }
         .team-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
             gap: var(--space-md);
             margin: var(--space-xl) 0;
         }
@@ -260,6 +260,15 @@
             font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
+        }
+        @media (max-width: 640px) {
+            .land-nav { padding: 10px 14px; }
+            .land-links { gap: 8px; width: 100%; justify-content: flex-end; }
+            .land-hero { padding: 40px 16px 36px; }
+            .land-section { padding: 36px 16px; }
+            .team-section { padding: 36px 16px 48px; }
+            .hero-ctas { flex-direction: column; width: 100%; }
+            .hero-cta-main { width: 100%; justify-content: center; }
         }
     </style>
 </head>

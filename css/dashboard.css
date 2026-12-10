@@ -6,6 +6,9 @@
 .app-shell {
     display: flex;
     min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 /* ─── Sidebar ────────────────────────────────────────────────────── */
@@ -116,12 +119,15 @@
     display: flex;
     align-items: center;
     gap: var(--space-md);
+    min-width: 0;
+    flex: 1;
 }
 
 .topbar-right {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: var(--space-sm);
+    flex-shrink: 0;
 }
 
 .topbar-page-title {
@@ -129,10 +135,15 @@
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--clr-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* ─── Main Content Area ──────────────────────────────────────────── */
 .main-content {
+    flex: 1;
+    min-width: 0;
     margin-left: var(--sidebar-width);
     margin-top: var(--topbar-height);
     min-height: calc(100vh - var(--topbar-height));
@@ -142,6 +153,8 @@
 
 .page-content {
     max-width: var(--content-max-width);
+    width: 100%;
+    min-width: 0;
     margin: 0 auto;
 }
 
@@ -406,8 +419,8 @@
 }
 
 .crop-chip.selected {
-    background: var(--clr-primary);
-    border-color: var(--clr-primary);
+    background: var(--grad-primary);
+    border-color: var(--clr-secondary);
     color: #fff;
     box-shadow: 0 4px 12px rgba(26, 107, 58, 0.3);
 }

@@ -137,23 +137,49 @@
         gap: var(--space-md);
     }
 
-    /* But actually show all 3 side-by-side on wide-enough phones */
-    @media (min-width: 480px) {
-        .npk-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .npk-card-value {
-            font-size: 1.8rem;
-        }
-
-        .npk-card {
-            padding: var(--space-md);
-        }
+    .npk-card-value {
+        font-size: 2.1rem;
     }
 
-    .npk-card-value {
-        font-size: 2.2rem;
+    /* Compact Mobile Topbar */
+    .topbar {
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .topbar-left {
+        gap: 8px;
+    }
+
+    .topbar-right {
+        gap: 5px;
+    }
+
+    .topbar-page-title {
+        font-size: 0.96rem;
+    }
+
+    #topbarPortBtn {
+        padding: 5px 10px;
+        min-height: 34px !important;
+        font-size: 0.78rem;
+    }
+
+    #topbarLang {
+        padding: 5px 6px;
+        font-size: 0.78rem;
+        max-width: 82px;
+    }
+
+    #topbarThemeBtn {
+        min-height: 34px !important;
+        padding: 5px 8px;
+    }
+
+    /* Section headers wrap nicely on narrow phones */
+    .section-header {
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
     /* Connection bar wraps */
@@ -241,8 +267,38 @@
     }
 }
 
-/* ─── Small phones (≤ 400px) ──────────────────────────────────── */
-@media (max-width: 400px) {
+/* ─── Wide phones / small tablets (481px – 768px) ─────────────────── */
+@media (min-width: 481px) and (max-width: 768px) {
+    .npk-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .npk-card-value {
+        font-size: 1.8rem;
+    }
+
+    .npk-card {
+        padding: var(--space-md);
+    }
+}
+
+/* ─── Small phones (≤ 480px) ──────────────────────────────────────── */
+@media (max-width: 480px) {
+    .btn {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+        padding: 10px 14px;
+    }
+
+    .btn-sm {
+        padding: 6px 10px;
+    }
+
+    #topbarPortBtn [data-i18n="nav.port"] {
+        display: none;
+    }
+
     .npk-grid {
         grid-template-columns: 1fr;
     }
