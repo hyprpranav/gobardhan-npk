@@ -316,6 +316,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "signup" || params.get("tab") === "register") {
+        switchAuthTab("register");
+      }
       await Auth.init();
       if (Auth.isLoggedIn()) {
         window.location.href = "dashboard.html";

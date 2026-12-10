@@ -42,8 +42,8 @@
 #define FIRMWARE_VERSION        "2.1.0-USER-SCOPED"
 
 // Wi-Fi Credentials
-#define WIFI_SSID               "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD           "YOUR_WIFI_PASSWORD"
+#define WIFI_SSID               "Gobardhan"
+#define WIFI_PASSWORD           "12345678"
 #define WIFI_CONNECT_TIMEOUT_MS 10000
 #define WIFI_RECONNECT_MS       10000
 

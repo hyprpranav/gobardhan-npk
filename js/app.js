@@ -155,6 +155,9 @@ function buildTopbar(pageTitle) {
       <span class="topbar-page-title">${pageTitle}</span>
     </div>
     <div class="topbar-right">
+      <button type="button" id="topbarPortBtn" class="btn btn-secondary btn-sm" onclick="connectLaptopPort()" title="Connect ESP32 via Laptop USB Port" style="min-height:38px;">
+        🔌 <span data-i18n="nav.port">${Lang.t("nav.port")}</span>
+      </button>
       <a href="profile.html" title="Profile" style="display:inline-flex;align-items:center;">${topAvatar}</a>
       <button type="button" id="topbarThemeBtn" class="btn btn-ghost btn-sm" onclick="Theme.toggle()" title="Toggle Dark/Light Mode" style="min-height:38px;">
         ${isDark ? "☀️" : "🌙"}
@@ -168,6 +171,34 @@ function buildTopbar(pageTitle) {
     </div>
   `;
 }
+
+async function connectLaptopPort() {
+  if (window.Sensor?.connectSerial) {
+    await window.Sensor.connectSerial();
+    const btn = document.getElementById("topbarPortBtn");
+    if (btn && window.Sensor.getState().ip === "USB Serial") {
+      btn.innerHTML = `🟢 <span>Port Live</span>`;
+    }
+    return;
+  }
+
+  if (!("serial" in navigator)) {
+    showToast("Web Serial requires Chrome or Edge on laptop/desktop.", "warning");
+    return;
+  }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    const btn = document.getElementById("topbarPortBtn");
+    if (btn) btn.innerHTML = `🟢 <span>Port Live</span>`;
+    showToast("USB Serial port connected! Open Dashboard or Sensor Data to view live values.", "success");
+  } catch (err) {
+    if (err.name !== "NotFoundError") {
+      showToast(`Port connection error: ${err.message}`, "error");
+    }
+  }
+}
+window.connectLaptopPort = connectLaptopPort;
 
 function refreshShellIdentity() {
   const sidebar = document.getElementById("sidebar");

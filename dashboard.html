@@ -62,7 +62,7 @@
                         <input type="file" id="galleryInput" accept="image/*" multiple style="display:none;" onchange="handleSelectedImage(event)" />
 
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-                            <button type="button" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('cameraInput').click()">
+                            <button type="button" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1rem;" onclick="openLiveCameraScanner()">
                                 📷 <span data-i18n="dashboard.openCamera">Open Camera</span>
                             </button>
                             <button type="button" class="btn btn-secondary btn-lg" style="min-height:54px;font-size:1rem;" onclick="document.getElementById('galleryInput').click()">
@@ -327,6 +327,7 @@
     <script src="js/history.js"></script>
     <script src="js/sensor.js"></script>
     <script src="js/aiService.js"></script>
+    <script src="js/camera.js"></script>
     <script src="js/app.js"></script>
 
     <script>
@@ -351,6 +352,19 @@
         async function linkHardwareKit() {
             const ok = await Sensor.bindKitToCurrentUser();
             showToast(ok ? "Hardware kit linked to your account!" : "Could not link kit.", ok ? "success" : "error");
+        }
+
+        function openLiveCameraScanner() {
+            const maxImgs = window.CONFIG?.MAX_SCAN_IMAGES || 5;
+            if (uploadedPhotos.length >= maxImgs) {
+                showToast(`Maximum ${maxImgs} photos allowed per crop scan.`, "warning");
+                return;
+            }
+            CameraModal.open((captured) => {
+                uploadedPhotos.push(captured);
+                renderScanThumbnails();
+                showToast("Photo captured from camera!", "success");
+            }, "environment");
         }
 
         async function handleSelectedImage(event) {

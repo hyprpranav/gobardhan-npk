@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="GoBARDHAN — Smart Slurry & Soil Nutrient Intelligence Platform." />
-    <title>GoBARDHAN — Smart Slurry &amp; Soil Intelligence</title>
+    <meta name="description" content="GoBARDHAN NPK — Smart Slurry & Soil Nutrient Intelligence Platform by Hardware Development Club, Department of ECE." />
+    <title>GoBARDHAN NPK — Smart Slurry &amp; Soil Intelligence</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="css/style.css" />
 
     <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -18,43 +18,396 @@
     <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-functions-compat.js"></script>
 
     <style>
-        body {
-            min-height: 100vh;
+        .land-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--clr-surface-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--clr-border-light);
+            padding: 12px var(--space-lg);
+        }
+        .land-nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .land-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .land-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--grad-primary);
+            color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--clr-bg);
-            padding: var(--space-md);
+            font-size: 1.35rem;
+            box-shadow: var(--shadow-sm);
         }
-        .splash { text-align: center; max-width: 520px; }
-        .splash-icon { font-size: 4.5rem; margin-bottom: var(--space-md); }
-        .splash h1 { font-family: var(--font-display); font-size: 2.8rem; font-weight: 900; color: var(--clr-primary); margin-bottom: 8px; }
-        .splash .tagline { font-size: 1.05rem; color: var(--clr-text-secondary); margin-bottom: var(--space-xl); }
+        .land-brand-title {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--clr-primary);
+            line-height: 1.1;
+        }
+        .land-brand-sub {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--clr-text-muted);
+            text-transform: uppercase;
+        }
+        .land-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .land-link {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--clr-text-secondary);
+        }
+        .land-link:hover { color: var(--clr-primary); }
+
+        .land-hero {
+            position: relative;
+            padding: 64px var(--space-lg) 56px;
+            text-align: center;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(39, 174, 96, 0.16) 0%, transparent 60%),
+                radial-gradient(ellipse at 85% 30%, rgba(240, 165, 0, 0.10) 0%, transparent 45%),
+                var(--clr-bg);
+        }
+        .land-hero-inner {
+            max-width: 840px;
+            margin: 0 auto;
+        }
+        .club-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border-radius: var(--radius-full);
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--clr-primary);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+        }
+        .land-hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 6vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            color: var(--clr-primary);
+            margin-bottom: 10px;
+            line-height: 1.05;
+        }
+        .land-hero .hero-subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            color: var(--clr-text);
+            margin-bottom: 14px;
+        }
+        .land-hero .hero-desc {
+            max-width: 680px;
+            margin: 0 auto var(--space-lg);
+            color: var(--clr-text-secondary);
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+        .guide-pill {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            background: rgba(39, 174, 96, 0.10);
+            border: 1px solid var(--clr-border);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--clr-text);
+            margin-bottom: var(--space-xl);
+        }
+        .hero-ctas {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .hero-cta-main {
+            min-height: 54px;
+            padding: 14px 28px;
+            font-size: 1rem;
+            border-radius: var(--radius-md);
+        }
+
+        .land-section {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 56px var(--space-lg);
+        }
+        .land-section-title {
+            text-align: center;
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--clr-text);
+            margin-bottom: var(--space-xl);
+        }
+        .cap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-lg);
+        }
+        .cap-card {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--ease-normal), box-shadow var(--ease-normal);
+        }
+        .cap-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .cap-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: rgba(39, 174, 96, 0.14);
+            color: var(--clr-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            margin-bottom: 14px;
+        }
+        .cap-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--clr-text);
+            margin-bottom: 8px;
+        }
+        .cap-card p {
+            font-size: 0.9rem;
+            color: var(--clr-text-secondary);
+            line-height: 1.55;
+        }
+
+        .team-section {
+            text-align: center;
+            padding: 48px var(--space-lg) 64px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: var(--space-md);
+            margin: var(--space-xl) 0;
+        }
+        .team-card {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-md);
+            padding: 18px 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--clr-text);
+            box-shadow: var(--shadow-sm);
+        }
+        .thanks-pill {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: var(--radius-lg);
+            background: rgba(39, 174, 96, 0.10);
+            border: 1px solid var(--clr-border);
+            color: var(--clr-text-secondary);
+            font-size: 0.9rem;
+        }
+        .land-footer {
+            background: var(--clr-primary-dark);
+            color: #d1fae5;
+            text-align: center;
+            padding: 18px var(--space-md);
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+        .lang-select, .theme-btn {
+            padding: 7px 12px;
+            border-radius: var(--radius-full);
+            border: 1.5px solid var(--clr-border);
+            background: var(--clr-surface);
+            color: var(--clr-text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body>
-    <div class="splash">
-        <div class="splash-icon">🌿</div>
-        <h1>GoBARDHAN</h1>
-        <p class="tagline">Smart Slurry &amp; Soil Nutrient Intelligence<br />ESP32 TFT · Firebase Cloud · Multimodal AI</p>
 
-        <a href="login.html" class="btn btn-primary btn-lg" style="min-height:54px;font-size:1.05rem;padding:14px 36px;">
-            🚀 Open GoBARDHAN
-        </a>
-    </div>
+    <!-- Top Navigation Bar -->
+    <header class="land-nav">
+        <div class="land-nav-inner">
+            <a href="index.html" class="land-brand">
+                <div class="land-brand-icon">🌿</div>
+                <div>
+                    <div class="land-brand-title" data-i18n="land.title">GoBARDHAN NPK</div>
+                    <div class="land-brand-sub" data-i18n="app.subtitle">Smart Slurry &amp; Soil Intelligence</div>
+                </div>
+            </a>
+
+            <nav class="land-links">
+                <a href="#features" class="land-link" data-i18n="land.navFeatures">Features</a>
+                <a href="#team" class="land-link" data-i18n="land.navTeam">Team</a>
+                <button type="button" id="landThemeBtn" class="theme-btn" onclick="Theme.toggle()">🌙</button>
+                <select id="landLangSel" class="lang-select" aria-label="Select Language">
+                    <option value="en">🇬🇧 EN</option>
+                    <option value="ta">🇮🇳 தமிழ்</option>
+                    <option value="hi">🇮🇳 हिन्दी</option>
+                </select>
+                <a href="login.html" id="navLoginBtn" class="btn btn-primary btn-sm" style="min-height:40px;" data-i18n="login.submit">Sign In</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="land-hero">
+        <div class="land-hero-inner">
+            <div class="club-pill">● <span data-i18n="land.club">HARDWARE DEVELOPMENT CLUB · DEPARTMENT OF ECE</span></div>
+            <h1 data-i18n="land.title">GoBARDHAN NPK</h1>
+            <div class="hero-subtitle" data-i18n="land.subtitle">Smart Slurry &amp; Soil Nutrient Intelligence Platform</div>
+            <p class="hero-desc" data-i18n="land.desc">
+                An intelligent IoT platform for real-time RS485 NPK sensing, DHT11 microclimate tracking, 2.4" TFT touch capture, soil-vs-slurry comparison across Tamil Nadu crops, and multimodal AI crop analysis.
+            </p>
+            <div class="guide-pill" data-i18n="land.guided">
+                Guided by Dr. K. Sheikdavood, Assistant Professor, Department of ECE
+            </div>
+
+            <div class="hero-ctas">
+                <a href="login.html" id="heroMainBtn" class="btn btn-primary hero-cta-main">
+                    🔒 <span data-i18n="land.ctaLogin">Login to Dashboard</span>
+                </a>
+                <a href="login.html?tab=signup" class="btn btn-secondary hero-cta-main" data-i18n="land.ctaRequest">
+                    Request User Access
+                </a>
+                <a href="#features" class="btn btn-ghost hero-cta-main" data-i18n="land.ctaFeatures">
+                    ⌄ See Features
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- System Capabilities -->
+    <section class="land-section" id="features">
+        <h2 class="land-section-title" data-i18n="land.capTitle">System Capabilities</h2>
+        <div class="cap-grid">
+            <div class="cap-card">
+                <div class="cap-icon">🔬</div>
+                <h3 data-i18n="land.f1t">RS485 NPK Sensing</h3>
+                <p data-i18n="land.f1d">Modbus RTU Nitrogen, Phosphorus, and Potassium measurement with CRC validation and probe-disconnect protection.</p>
+            </div>
+            <div class="cap-card">
+                <div class="cap-icon">📱</div>
+                <h3 data-i18n="land.f2t">DHT11 &amp; 2.4" TFT Touch</h3>
+                <p data-i18n="land.f2d">Portrait smartphone-style ESP32 TFT dashboard with live Temperature, Humidity, IST clock, and instant CAPTURE.</p>
+            </div>
+            <div class="cap-card">
+                <div class="cap-icon">🧮</div>
+                <h3 data-i18n="land.f3t">Soil vs Slurry Calculate</h3>
+                <p data-i18n="land.f3d">Comparative nutrient calculator and enrichment recommendations tailored for 12 Tamil Nadu agro-climatic crops.</p>
+            </div>
+            <div class="cap-card">
+                <div class="cap-icon">📷</div>
+                <h3 data-i18n="land.f4t">5-Photo AI Crop Scanner</h3>
+                <p data-i18n="land.f4d">Live camera &amp; gallery upload (up to 5 photos) stored on Cloudinary with multimodal AI crop quality inspection.</p>
+            </div>
+            <div class="cap-card">
+                <div class="cap-icon">🔌</div>
+                <h3 data-i18n="land.f5t">Firebase &amp; USB Serial Port</h3>
+                <p data-i18n="land.f5d">User-scoped real-time Firebase sync plus direct laptop USB Serial port connection across every dashboard.</p>
+            </div>
+            <div class="cap-card">
+                <div class="cap-icon">📊</div>
+                <h3 data-i18n="land.f6t">Analytics, Weather &amp; Admin</h3>
+                <p data-i18n="land.f6d">7–30 day nutrient trends, Open-Meteo rainfall context, Admin user approval, and Dark/Light + EN/TA/HI UI.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team & Project Credits -->
+    <section class="team-section" id="team">
+        <div class="club-pill" data-i18n="land.teamBadge">PROUDLY DESIGNED &amp; DEVELOPED BY</div>
+        <h2 style="font-family:var(--font-display);font-size:1.85rem;font-weight:800;color:var(--clr-text);margin-bottom:8px;" data-i18n="land.teamOrg">
+            Hardware Development Club — Department of ECE
+        </h2>
+        <p style="color:var(--clr-text-secondary);font-size:1rem;font-weight:600;" data-i18n="land.teamGuide">
+            Project Guide: Dr. K. Sheikdavood, Assistant Professor, Department of ECE
+        </p>
+
+        <div class="team-grid">
+            <div class="team-card">Harish Pranav S</div>
+            <div class="team-card">Dhanyasri K</div>
+            <div class="team-card">Ravindra A</div>
+            <div class="team-card">Kirubanandan P</div>
+        </div>
+
+        <div class="thanks-pill" data-i18n="land.thanks">
+            With heartfelt gratitude to our Seniors and fellow club contributors for their continuous support and mentorship.
+        </div>
+    </section>
+
+    <footer class="land-footer" data-i18n="land.footer">
+        Designed and developed by Hardware Development Club, Department of ECE
+    </footer>
 
     <script src="js/config.js"></script>
     <script src="js/theme.js"></script>
+    <script src="js/language.js"></script>
     <script src="js/firebase.js"></script>
     <script src="js/auth.js"></script>
     <script>
+        const langSel = document.getElementById("landLangSel");
+        langSel.value = Lang.getCurrent();
+        langSel.onchange = () => Lang.setLanguage(langSel.value, false);
+
+        function syncThemeBtn() {
+            const dark = Theme.getCurrent() === "dark";
+            document.getElementById("landThemeBtn").textContent = dark ? "☀️" : "🌙";
+        }
+        Theme.onChange(syncThemeBtn);
+        syncThemeBtn();
+        Lang.applyToPage();
+
         document.addEventListener("DOMContentLoaded", async () => {
             await Auth.init();
             if (Auth.isLoggedIn()) {
-                window.location.href = "dashboard.html";
-            } else {
-                setTimeout(() => { window.location.href = "login.html"; }, 1200);
+                const heroBtn = document.getElementById("heroMainBtn");
+                heroBtn.href = "dashboard.html";
+                heroBtn.innerHTML = `🚀 <span data-i18n="nav.dashboard">${Lang.t("nav.dashboard")}</span>`;
+                const navBtn = document.getElementById("navLoginBtn");
+                navBtn.href = "dashboard.html";
+                navBtn.textContent = Lang.t("nav.dashboard");
             }
         });
     </script>
