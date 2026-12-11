@@ -83,7 +83,7 @@
 
 #define TFT_WIDTH               240
 #define TFT_HEIGHT              320
-#define TFT_ROTATION            0       // 0 = Portrait, 2 = Inverted Portrait
+#define TFT_ROTATION            2       // 0 = Portrait, 2 = Inverted Portrait (180 deg flip)
 
 #define TFT_SCK_PIN             18      // TFT SCK  & Touch T_CLK
 #define TFT_MISO_PIN            19      // TFT MISO & Touch T_DO
